@@ -28,6 +28,7 @@ es. Deshalb: Methodenliste VORHER und NACHHER vergleichen (siehe die Lehre
 import ast
 
 from .anlassfall import Anlassfall
+from .jscodezeilen import JsCodezeilen
 from .werkzeug import Ergebnis, Werkzeug
 
 
@@ -109,11 +110,11 @@ class Dateigroesse(Werkzeug):
         for p, kurz in self.frontendquellen().paare(".js"):
             if p.stat().st_size == 0:
                 continue
-            n = p.read_text(encoding="utf-8", errors="replace").count("\n") + 1
+            text = p.read_text(encoding="utf-8", errors="replace")
+            # Code-Zeilen wie bei Python (Edgar 16.12.2026, ``JsCodezeilen``);
+            # bis dahin zählten hier alle Zeilen samt Kommentaren.
+            n, ganz = JsCodezeilen.zaehlen(text), text.count("\n") + 1
             if n > self.GRENZE_JS:
-                # JS wird weiter nach Gesamtzeilen gemessen: Fuer .js gibt es
-                # hier keinen Syntaxbaum, aus dem sich Doku sicher abziehen
-                # liesse - und geraten wird nicht.
                 zeilen.append(
                     {
                         "datei": kurz,
@@ -121,10 +122,12 @@ class Dateigroesse(Werkzeug):
                         "art": "JS-Modul",
                         "name": p.name,
                         "code": n,
-                        "gesamt": n,
+                        "gesamt": ganz,
                         "grenze": self.GRENZE_JS,
                     }
                 )
+            elif ganz > self.GRENZE_JS:
+                doku += 1
         kopf = "%d Stellen über der Faustregel" % len(zeilen)
         if doku:
             kopf += " · %d nur durch Doku über der Grenze (nicht gelistet)" % doku

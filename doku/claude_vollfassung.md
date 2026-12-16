@@ -18,10 +18,14 @@ nichts, übernimmt Google — erster Nutzer StayNestor), Jobs-Seite.
 ## Vor Änderungen (Breaking-Check)
 - Shell-Templates (`base.html`, `base_app.html`, `_shell.html`, `_sidebar.html`, `_nav.html`, `sidebar.css`) treffen
   ALLE Konsumenten — nur additiv/opt-in ändern. Am assistant nie etwas kaputt machen.
-- Tests laufen im Host-Kontext (kein Standalone-Runner): Wegwerf-Host `A:\tmp_dbhost` (py3.10-venv `venv310`,
-  `DJANGO_SETTINGS_MODULE=settings python -m django test djangobase`, ~90 s). Teststruktur
+- Tests laufen im Host-Kontext (kein Standalone-Runner): Wirt `A:\shared\djangoBase_testwirt` (py3.10-venv
+  `venv310`, `python -m django test djangobase --settings=settings`, ~120 s). Seit 16.12.2026 liegen `settings.py`
+  und `urls_host.py` als Vorlage in `testwirt/`; `testwirt\einrichten.ps1` kopiert sie neben das Repo und baut die
+  Umgebung (der alte Wegwerf-Host `A:\tmp_dbhost` war verschwunden). Der Wirt darf nicht im Repo-Ordner liegen:
+  `Werkzeug.wurzel()` steigt zum Git-Repo darüber auf, im ersten Lauf dort 3 rote Prüfungen (`languageserver`,
+  `dokumentation`). Stand 16.12.2026: 1811 grün, 26 übersprungen. Teststruktur
   `djangobase/tests/{unit,component,integration,konform}`, Basisklasse `BasisTest` (+ `StoreIsolationMixin` lenkt den
-  Store auf eine Temp-Datei). Stand 18.09.2026: 1757 grün, 25 übersprungen (24 Konform-Klassen, weil der Wirt kein
+  Store auf eine Temp-Datei). Am 18.09.2026 waren es 1757 grün, 25 übersprungen (24 Konform-Klassen, weil der Wirt kein
   Konsument ist; `tomllib` auf 3.10). Der Wirt braucht die Extras `codequalitaet` (radon, pyflakes, pycodestyle,
   ruff), sonst werden deren Prüfungen übersprungen; seine `urls_host.py` hängt `djangobase.fassungsstatik` ein, sonst
   meldet `cachekonzept` den Wirt im Leeren. Prüfungen dürfen nichts vom Wirt erwarten (Dateien, LOGGING):

@@ -32,7 +32,9 @@ class TabellenElement:
         verschieben = bool(c.get("tabellen_spalten_verschieben"))
         anpassen = bool(c.get("tabellen_spalten_anpassen", True))
         benutzer = getattr(request, "user", None)
-        je_benutzer = bool(c.get("tabellen_je_benutzer")) and benutzer is not None and benutzer.is_authenticated
+        je_benutzer = (
+            bool(c.get("tabellen_je_benutzer")) and benutzer is not None and benutzer.is_authenticated
+        )
         if not verschieben and anpassen and not je_benutzer:
             return ""
         attribute = 'data-verschieben="%d" data-anpassen="%d"' % (verschieben, anpassen)

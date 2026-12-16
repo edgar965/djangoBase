@@ -104,7 +104,8 @@ GRUPPEN = {
             (
                 "version_commits_alle",
                 "bool",
-                "Versionen-Seite: ALLE Commits holen (seitenweise, mehrere GitHub-Aufrufe) statt nur der letzten",
+                "Versionen-Seite: ALLE Commits holen (seitenweise, mehrere GitHub-Aufrufe) "
+                "statt nur der letzten",
             ),
             (
                 "commit_text_transform",

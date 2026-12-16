@@ -42,7 +42,9 @@ class Commitseiten:
                 if nummer > 1:
                     logger.warning(
                         "Versionen: %s Seite %d nicht lesbar — %d Commits bis hierher",
-                        repo, nummer, len(gesamt),
+                        repo,
+                        nummer,
+                        len(gesamt),
                     )
                 break
             gesamt.extend(seite)
@@ -51,7 +53,9 @@ class Commitseiten:
         else:
             logger.warning(
                 "Versionen: %s hat mehr als %d Seiten — abgeschnitten bei %d Commits",
-                repo, cls.SEITEN_MAX, len(gesamt),
+                repo,
+                cls.SEITEN_MAX,
+                len(gesamt),
             )
         return gesamt
 

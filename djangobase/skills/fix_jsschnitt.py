@@ -34,7 +34,9 @@ import re
 from collections import Counter
 
 from .anlassfall import Anlassfall
+from .dateigroesse import Dateigroesse
 from .fixer import Aenderung, Fixer, Vorschau
+from .jscodezeilen import JsCodezeilen
 
 #: Namen, die eine Seite mitbringt. Ein Zugriff darauf auf Modulebene ist Falle 6.
 SEITEN_GLOBALS = (
@@ -158,9 +160,16 @@ class Haelfte:
 class Schnitt:
     """Eine Datei, eine Trennlinie - und alles, was dagegen spricht."""
 
-    GRENZE = 200
+    #: Dieselbe Grenze wie ``dateigroesse`` und ``jsschnitt``, in Code-Zeilen (Edgar 16.12.2026: „JS wie
+    #: Python nach Code-Zeilen zählen“). Hier stand bis dahin 200, gezählt über ALLE Zeilen.
+    GRENZE = Dateigroesse.GRENZE_JS
 
-    def __init__(self, pfad, bei, neuer_name, versioniert=False, zeilen=None):
+    @staticmethod
+    def codemaske(zeilen):
+        """Je Zeile: steht nach dem Entfernen der Kommentare noch etwas darauf (``JsCodezeilen``)?"""
+        return [bool(z.strip()) for z in JsCodezeilen.ohne_kommentare("\n".join(zeilen)).split("\n")]
+
+    def __init__(self, pfad, bei, neuer_name, versioniert=False, zeilen=None, code=None):
         self.pfad = pfad
         self.bei = bei  # 0-basiert
         self.neuer_name = neuer_name
@@ -175,6 +184,8 @@ class Schnitt:
             zeilen = pfad.read_text(encoding="utf-8").split("\n")
         self.oben = Haelfte(zeilen[:bei])
         self.unten = Haelfte(zeilen[bei:])
+        code = self.codemaske(zeilen) if code is None else code  # die Maske einmal je Datei, nicht je Schnitt
+        self.code = {"oben": sum(code[:bei]), "unten": sum(code[bei:])}
 
     # ---- die acht Fallen ----------------------------------------------------
     def warnungen(self):
@@ -202,9 +213,9 @@ class Schnitt:
         klassen_unten = re.findall(r"^export class (\w+)", self.unten.text, re.M)
         if klassen_unten and not self.oben.namen:
             aus.append("die Datei IST eine Klasse (%s) - über Vererbung teilen" % ", ".join(klassen_unten))
-        for wo, h in (("oben", self.oben), ("unten", self.unten)):
-            if len(h.zeilen) + 8 > self.GRENZE:
-                aus.append("lohnt nicht: %s bliebe bei ~%d Zeilen" % (wo, len(h.zeilen) + 8))
+        for wo, n in self.code.items():  # + 8 für die Importzeilen
+            if n + 8 > self.GRENZE:
+                aus.append("lohnt nicht: %s bliebe bei ~%d Code-Zeilen" % (wo, n + 8))
         return aus
 
     # ---- der Text ------------------------------------------------------------
@@ -285,11 +296,11 @@ class FixJsSchnitt(Fixer):
     dauer = "5–15 s"
 
     anlassfall = Anlassfall(
-        # Über GRENZE (200) Zeilen, mit sauberen Funktionsgrenzen zum Teilen.
+        # Über GRENZE (300 Code-Zeilen: 80 × 4), mit sauberen Funktionsgrenzen zum Teilen.
         {
             "gross.js": "".join(
                 "export function teil%02d() {\n    const wert = %d;\n    return wert * 2;\n}\n\n" % (i, i)
-                for i in range(60)
+                for i in range(80)
             )
         },
         mindestens=1,
@@ -299,7 +310,7 @@ class FixJsSchnitt(Fixer):
         "der Schnitt braucht eine Funktionsgrenze, an der er ansetzen kann",
     )
 
-    GRENZE = 200
+    GRENZE = Schnitt.GRENZE  # Code-Zeilen, wie ``dateigroesse`` (16.12.2026)
     RAND = 40
     RAUS = (
         "__pycache__",
@@ -344,7 +355,7 @@ class FixJsSchnitt(Fixer):
     def __init__(self):
         self._versionierte = None
 
-    def _bester_schnitt(self, pfad):
+    def _bester_schnitt(self, pfad, zeilen=None, code=None):
         """Die mittigste fallenfreie Trennlinie - oder ``None`` und WARUM keine.
 
         Rückgabe ist immer ein Paar ``(schnitt, diagnose)``. Der Diagnosesatz war
@@ -353,8 +364,10 @@ class FixJsSchnitt(Fixer):
         Trennlinie HABEN - sie sind je EINE Klasse und gehören über Vererbung
         geteilt, nicht an einer Zeilennummer (16.08.2026).
         """
-        zeilen = pfad.read_text(encoding="utf-8", errors="replace").split("\n")
-        if len(zeilen) <= self.GRENZE:
+        if zeilen is None:
+            zeilen = pfad.read_text(encoding="utf-8", errors="replace").split("\n")
+        code = Schnitt.codemaske(zeilen) if code is None else code
+        if sum(code) <= self.GRENZE:
             return None, ""
         mitte = len(zeilen) / 2
         versioniert = pfad.name in self.versionierte
@@ -365,7 +378,7 @@ class FixJsSchnitt(Fixer):
             if not (self.RAND < i < len(zeilen) - self.RAND):
                 continue
             kandidaten += 1
-            s = Schnitt(pfad, i, self._neuer_name(pfad, i), versioniert, zeilen)
+            s = Schnitt(pfad, i, self._neuer_name(pfad, i), versioniert, zeilen, code)
             warnungen = s.warnungen()
             if warnungen:
                 for w in warnungen:
@@ -403,19 +416,20 @@ class FixJsSchnitt(Fixer):
         aenderungen = []
         for pfad in sorted(self._jsdateien()):
             zeilen = pfad.read_text(encoding="utf-8", errors="replace").split("\n")
-            if len(zeilen) <= self.GRENZE:
+            code = Schnitt.codemaske(zeilen)
+            if sum(code) <= self.GRENZE:
                 continue
-            s, diagnose = self._bester_schnitt(pfad)
+            s, diagnose = self._bester_schnitt(pfad, zeilen, code)
             if s is None:
                 aenderungen.append(
-                    Aenderung(pfad, "%d Zeilen — kein sauberer Schnitt" % len(zeilen), None, [diagnose])
+                    Aenderung(pfad, "%d Code-Zeilen — kein sauberer Schnitt" % sum(code), None, [diagnose])
                 )
                 continue
             aenderungen.append(
                 Aenderung(
                     pfad,
-                    "bei Zeile %d teilen -> %s (%d / %d Zeilen)"
-                    % (s.bei + 1, s.neuer_name, len(s.oben.zeilen), len(s.unten.zeilen)),
+                    "bei Zeile %d teilen -> %s (%d / %d Code-Zeilen)"
+                    % (s.bei + 1, s.neuer_name, s.code["oben"], s.code["unten"]),
                     s.resttext(),
                     begleiter=(pfad.parent / s.neuer_name, s.neuer_text()),
                 )

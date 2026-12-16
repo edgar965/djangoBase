@@ -345,6 +345,9 @@ DEFAULTS = {
     # Translator, Schlüssel in settings.AZURE_TRANSLATOR_KEY/_REGION). Ohne
     # Schlüssel fällt "azure" auf Google zurück.
     "uebersetzung_anbieter": "google",
+    # Sprache für Texte ohne Übersetzung in der gewählten (15.12.2026, aus StayNestor: Buchungsseite in den
+    # sieben Sprachen der Website, nicht übersetzte Texte auf Englisch), z. B. "en". Leer = deutscher Text.
+    "uebersetzung_rueckfall": "",
     # ----- Traffic-Statistik (djangobase.traffic + views/traffic.py) -------
     # Erfassung ist opt-in: TrafficMiddleware in MIDDLEWARE eintragen.
     # mmdb-Datei für den offline-Länder-Lookup (DB-IP Country Lite, CC BY 4.0).

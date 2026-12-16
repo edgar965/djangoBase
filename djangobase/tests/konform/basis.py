@@ -6,7 +6,7 @@ WARUM EINE EIGENE BASIS (18.09.2026)
 Die Konformitätsprüfungen fragen: erbt DIESES Projekt djangoBase wirklich —
 LOGGING über ``dblog.config``, Menü und Version im ``DJANGOBASE``-Dict,
 Vorlagen mit Fassungspfad, Tabellen mit Sortierung? Das sind Fragen an ein
-Projekt mit Inhalt. Der Prüf-Wirt von djangoBase (``A:\\tmp_dbhost``) hat
+Projekt mit Inhalt. Der Prüf-Wirt von djangoBase (``testwirt/settings.py``) hat
 keinen: keine Vorlage, kein Skript, kein Menü. Dort meldeten 19 dieser
 Prüfungen rot — nicht, weil etwas kaputt war, sondern weil sie ein Projekt
 maßen, das keines ist. Rot ohne Befund ist die Sorte Meldung, die man

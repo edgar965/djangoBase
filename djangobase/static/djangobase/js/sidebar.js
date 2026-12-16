@@ -47,6 +47,27 @@
     // Global fuer den inline-onclick im Topbar.
     window.toggleSidebar = toggle;
 
+    // Den angeklickten Menue-Link merken (Adresse + Nummer unter den Links mit
+    // derselben Adresse): Zeigen zwei Eintraege auf dieselbe Seite, markiert
+    // markActive den angeklickten (StayNestor 14.12.2026: „Zahlungsdienstleister“
+    // unter Einstellungen und unter Unterkuenfte — Edgar: „exakt diese Seite …
+    // aktiviert und bleiben“; vorher markierte es keinen, das Menue klappte zu).
+    var KLICK = 'djangobase.sidebarKlick';
+    function gleicheLinks(href) {
+        return Array.prototype.filter.call(
+            document.querySelectorAll('.sidebar .nav-link[href]'),
+            function (b) { return b.getAttribute('href') === href; });
+    }
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('.sidebar .nav-link[href]');
+        if (!a) return;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) === '#') return;
+        try {
+            sessionStorage.setItem(KLICK, JSON.stringify({ href: href, nr: gleicheLinks(href).indexOf(a) }));
+        } catch (err) {}
+    });
+
     // Aktuellen Pfad in der Sidebar markieren + die zugehoerige Menue-Gruppe
     // (Bootstrap-Collapse) aufklappen. So zeigt die per DJANGOBASE["menu"]
     // gerenderte Sidebar denselben Active-State wie eine handgebaute — ohne
@@ -88,12 +109,17 @@
         }
         filtered.sort(function (a, b) { return score(b) - score(a); });
         // Top-Score genau einmal -> eindeutiger Gewinner. Mehrfach (echt
-        // identische Hrefs) -> lieber keinen markieren als willkuerlich einen.
+        // identische Hrefs) -> der zuletzt angeklickte (KLICK), sonst der erste
+        // im Menue, damit die Gruppe offen bleibt.
         var top = score(filtered[0]);
         var winners = filtered.filter(function (c) { return score(c) === top; });
-        if (winners.length !== 1) return;
-
         var a = winners[0].el;
+        if (winners.length > 1) {
+            var klick = null;
+            try { klick = JSON.parse(sessionStorage.getItem(KLICK) || 'null'); } catch (err) {}
+            var gemerkt = klick && gleicheLinks(klick.href)[klick.nr];
+            winners.forEach(function (c) { if (c.el === gemerkt) a = c.el; });
+        }
         a.classList.add('active');
         // ALLE Collapse-Vorfahren aufklappen (nicht nur den innersten), damit
         // bei 3-stufigen Menues die komplette Kette zum aktiven Link offen ist.

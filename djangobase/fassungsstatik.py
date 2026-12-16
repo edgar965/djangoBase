@@ -212,6 +212,19 @@ class Fassungsstatik:
         """``'viewer/viewer/index.js'`` -> ``'/statik/v-123/viewer/…'``."""
         return "/%s/v-%d/%s" % (cls.PRAEFIX, cls.fassung(), str(relativ).lstrip("/"))
 
+    @classmethod
+    def adresse(cls, relativ):
+        """Wie ``pfad``, aber leer, wenn das Projekt diese Adressen nicht einbindet — für die Hülle aller
+        Projekte (``_shell.html`` lädt ``sidebar.js`` so, StayNestor 14.12.2026: die Datei lag sonst bis zu
+        sieben Tage im Zwischenspeicher)."""
+        from django.urls import NoReverseMatch, reverse
+
+        werte = {"fassung": cls.fassung(), "pfad": str(relativ).lstrip("/")}
+        try:
+            return reverse("fassungsstatik", kwargs=werte)
+        except NoReverseMatch:
+            return ""
+
     # ------------------------------------------------------------ Ausliefern
 
     @classmethod

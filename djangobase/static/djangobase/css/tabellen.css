@@ -282,15 +282,37 @@ table.db-rahmen th, table.db-rahmen td {
    griff deshalb die helle Regel, und die Rahmen waren fast schwarz auf
    dunklem Grund - also unsichtbar, genau das Gegenteil der Ansage.
 
-   ``light`` ist die einzige helle Palette; alle übrigen sind dunkel und
-   behalten damit die weiße Linie. */
+   Helle Paletten: ``light`` und ``blau`` (seit 29.10.2026 das bisherige Light
+   unter eigenem Namen - bis 08.12.2026 fehlte es hier, die Zellen hatten auf
+   hellem Inhalt weiße, also unsichtbare Rahmen). ``weiss`` braucht die Regel
+   nicht: Es setzt ``--dbt-fg-rgb: 17, 17, 17``, die Grundregel oben zeichnet
+   damit schon dunkel. Alle übrigen Paletten sind dunkel und behalten die
+   weiße Linie. */
 body[data-theme="light"] .db-tabelle th,
 body[data-theme="light"] .db-tabelle td,
 body[data-theme="light"] table.sortable th,
 body[data-theme="light"] table.sortable td,
 body[data-theme="light"] table.db-rahmen th,
-body[data-theme="light"] table.db-rahmen td {
+body[data-theme="light"] table.db-rahmen td,
+body[data-theme="blau"] .db-tabelle th,
+body[data-theme="blau"] .db-tabelle td,
+body[data-theme="blau"] table.sortable th,
+body[data-theme="blau"] table.sortable td,
+body[data-theme="blau"] table.db-rahmen th,
+body[data-theme="blau"] table.db-rahmen td {
   border-color: rgba(var(--dbt-tief-rgb, 0, 0, 0), 0.32) !important;
+}
+
+/* Seiten OHNE djangoBase-Hülle (kein ``.db-content``, kein ``data-theme``):
+   ------------------------------------------------------------------------
+   Dort gilt Bootstraps heller Grund, die weiße Linie war unsichtbar (NoiseSpy
+   auf dem Server, Edgar 08.12.2026: „Die Zellrahmen sollen in Django Base
+   ebenfalls alle gesetzt werden“). Eine Hülle OHNE Palette (kein
+   ``theme_modes``) trägt ``.db-content`` und bleibt dunkel mit weißer Linie.
+   ``:where()`` hält die Spezifität auf der der Grundregel - eine Seite mit
+   eigenem Rahmen (z. B. NoiseSpy schwarz) gewinnt weiter. */
+:where(body:not([data-theme]):not(:has(.db-content))) :is(.db-tabelle, table.sortable, table.db-rahmen) :is(th, td) {
+  border-color: rgba(0, 0, 0, 0.32) !important;
 }
 
 /* Spaltenwahl (js/tabellen_spalten.js, opt-in über spaltenwahl im Auftrag) */

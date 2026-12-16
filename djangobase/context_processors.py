@@ -3,6 +3,7 @@ import logging
 from . import jobs
 from .basiswurzel import Basiswurzel
 from .conf import conf
+from .fassungsstatik import Fassungsstatik
 from .pflichtmenue import PFLICHTSEITEN
 from .statik import Statik
 from .tabellen_element import TabellenElement
@@ -225,8 +226,24 @@ def djangobase(request):
             # es nur auf Seiten mit der Hülle gerechnet wird (Grund gegen eine Tag-Bibliothek dort:
             # ``tabellen_element.py``).
             "tabellen_element": lambda: TabellenElement.html(request),
+            # sidebar.js mit Fassung im Pfad, leer ohne ``djangobase.fassungsstatik`` (dann ``{% static %}``).
+            # Nicht „sidebar_js“: unter dem Namen lag am 14.12.2026 kurz ein Aufruf, den laufende Server ohne
+            # Neustart (shortlongx, --noreload) noch im Speicher haben und der dort jede Seite brach.
+            "sidebar_adresse": _sidebar_js,
         }
     }
+
+
+def _sidebar_js():
+    """Adresse von sidebar.js mit Fassung im Pfad, sonst leer (``_shell.html`` nimmt dann ``{% static %}``).
+    ``getattr``: Ein laufender Server kann dieses Modul neu laden, ``fassungsstatik`` aber noch alt im
+    Speicher haben (shortlongx 14.12.2026: AttributeError auf jeder Seite bis zum Neustart)."""
+    adresse = getattr(Fassungsstatik, "adresse", None)
+    try:
+        return adresse("djangobase/js/sidebar.js") if adresse else ""
+    except Exception:  # die Hülle darf daran nie scheitern
+        log.exception("sidebar.js: Fassungsadresse nicht bestimmbar")
+        return ""
 
 
 def _test_arten(c):

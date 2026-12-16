@@ -25,9 +25,11 @@ Mensch. Das Werkzeug nennt die Stelle, nicht den Grund.
 """
 
 import re
+from itertools import accumulate
 
 from .anlassfall import Anlassfall
 from .dateigroesse import Dateigroesse
+from .jscodezeilen import JsCodezeilen
 from .jszirkel import Zirkelkarte
 from .werkzeug import Ergebnis, Werkzeug
 
@@ -110,10 +112,12 @@ class JsSchnitt(Werkzeug):
             except OSError:
                 continue
             quellzeilen = text.split("\n")
-            if len(quellzeilen) <= self.GRENZE:
+            # Code-Zeilen wie `dateigroesse` (Edgar 16.12.2026: „JS wie Python nach Code-Zeilen zählen“)
+            code = [bool(z.strip()) for z in JsCodezeilen.ohne_kommentare(text).split("\n")]
+            if sum(code) <= self.GRENZE:
                 continue
             karte = Zirkelkarte(quellzeilen)
-            beste = self._beste(quellzeilen, karte)
+            beste = self._beste(quellzeilen, karte, code)
             zeilen.append(
                 {
                     "datei": pfad.name,
@@ -129,15 +133,17 @@ class JsSchnitt(Werkzeug):
         return Ergebnis(
             ["datei", "zeilen", "schnitt bei", "hälften", "abhängigkeit", "bewertung"],
             zeilen,
-            "%d Dateien über %d Zeilen, davon %d zirkelfrei schneidbar"
+            "%d Dateien über %d Code-Zeilen, davon %d zirkelfrei schneidbar"
             % (len(zeilen), self.GRENZE, len(gut)),
             "Die Zeilenzahl ist nicht das Problem — der Zirkelbezug ist es. Wo "
             "keine Trennlinie steht, hilft Vererbung: die herausgelöste Hälfte "
             "wird Basisklasse, dann wandert kein Aufrufer mit.",
         )
 
-    def _beste(self, quellzeilen, karte):
+    def _beste(self, quellzeilen, karte, code):
         """Die mittigste Trennlinie, an der beide Hälften passen — oder None.
+
+        ``code``: je Zeile, ob sie Code ist; die Hälften zählen Code-Zeilen wie die Grenze.
 
         Die Zirkelfrage kommt aus `karte` und kostet hier eine Feldabfrage.
         Bis zum 29.08.2026 rechnete jede Trennlinie sie neu; am eigenen
@@ -146,12 +152,13 @@ class JsSchnitt(Werkzeug):
         in 425 echten Dateien."""
         anzahl = len(quellzeilen)
         mitte = anzahl / 2
+        vor = list(accumulate(code, initial=0))  # vor[b] = Code-Zeilen vor Zeile b
         gute = [
             b
             for b, z in enumerate(quellzeilen)
             if self.RAND < b < anzahl - self.RAND
-            and b <= self.GRENZE
-            and anzahl - b <= self.GRENZE
+            and vor[b] <= self.GRENZE
+            and vor[-1] - vor[b] <= self.GRENZE
             and re.match(r"^(?:export )?(?:async )?(?:function|class) \w+", z)
             and not karte.zirkel(b)
         ]

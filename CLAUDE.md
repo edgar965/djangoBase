@@ -17,9 +17,11 @@ jedem Commit `ruff check .` und `ruff format --check .`.
 - **In gemeinsamen Templates nie `{% load %}` einer neuen Tag-Bibliothek und nie `{% url %}` auf eine neue Adresse ohne
   `as`** — laufende Server kennen beides erst nach dem Neustart (04.11.2026: Fehler auf jeder shortlongx-Seite). Neues
   über den Kontextprozessor (fehlt → leer) und `{% url … as x %}{% if x %}`.
-- Tests im Wirt `A:\tmp_dbhost` (`venv310`, `DJANGO_SETTINGS_MODULE=settings python -m django test djangobase`, ~90 s,
-  nur auf Ansage). Ordner `djangobase/tests/{unit,component,integration,konform}`, Basis `BasisTest` +
-  `StoreIsolationMixin`. Prüfungen dürfen nichts vom Wirt erwarten.
+- Tests im Wirt `A:\shared\djangoBase_testwirt` (Vorlage und Aufbau `testwirt\einrichten.ps1`, Python 3.10; dort
+  `venv310\Scripts\python.exe -m django test djangobase --settings=settings`, ~120 s, nur auf Ansage; Wirt nie im
+  Repo-Ordner, sonst hält `Werkzeug.wurzel()` das Repo für das Projekt). Ordner
+  `djangobase/tests/{unit,component,integration,konform}`, Basis `BasisTest` + `StoreIsolationMixin`. Prüfungen dürfen
+  nichts vom Wirt erwarten.
 - Schneller Check bei einem Nutzer: `cd A:\assistant && pythonVENV\Scripts\python.exe manage.py check`. Nach einem
   Update ggf. `pip install -e A:/shared/djangoBase --no-deps`.
 
@@ -29,7 +31,8 @@ jedem Commit `ruff check .` und `ruff format --check .`.
   Importadressen. Unter `daphne` wirkt `StatikKopfzeilen` nur mit `runserver --nostatic`.
 - Der Autoreloader beobachtet nur `.py`; geänderte Statik braucht beim Nutzer einen Neustart.
 - `markActive` der Sidebar vergleicht nur den Pfad — Einträge, die sich nur in `?query` oder `#fragment` unterscheiden,
-  kollidieren.
+  kollidieren. Zeigen zwei Einträge auf dieselbe Adresse, markiert es den zuletzt angeklickten (`sessionStorage`),
+  sonst den ersten (14.12.2026). `sidebar.js` lädt über `djangobase.sidebar_adresse` mit Fassung im Pfad.
 
 ## Einbinden
 1. `pip install -e A:\shared\djangoBase`; `INSTALLED_APPS += ['djangobase']`; Kontextprozessor

@@ -42,6 +42,13 @@ ERWARTETE STRUKTUR (``tabelle``):
                                          Tabelle). Braucht js/tabellen_spalten.js auf der Seite.
                                          Spalten mit "fest": True bleiben immer sichtbar.
       "klasse": "",                      zusätzliche Klassen der <table>
+      "fuss": [ {"klasse": …, "zellen": [ … ]} ],
+                                         optional: Zeilen im <tfoot>, aufgebaut wie
+                                         "zeilen" - Summen. Die Sortierung fasst nur
+                                         das <tbody> an, die Fußzeilen bleiben unten
+                                         (assistant, Edgar 03.12.2026: „Die Sortierung
+                                         der Tabellen soll nicht auf die Summenzeile
+                                         gelten“).
     }
 
 HANDY-KARTEN (21.11.2026, opt-in): Spalten mit "handy": "titel"|"kopf"|"karte"|"mehr"
@@ -110,5 +117,16 @@ zeigen, nicht die Aufmerksamkeit binden.
     <tr><td colspan="{{ tabelle.spalten|length }}" class="db-leer">{{ tabelle.leer|default:"keine Einträge" }}</td></tr>
     {% endfor %}
   </tbody>
+  {% if tabelle.fuss %}
+  <tfoot>
+    {% for z in tabelle.fuss %}
+    <tr{% if z.klasse %} class="{{ z.klasse }}"{% endif %}>
+      {% for c in z.zellen %}
+      <td{% if c.klasse %} class="{{ c.klasse }}"{% endif %}{% if c.colspan %} colspan="{{ c.colspan }}"{% endif %}>{{ c.html|safe }}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tfoot>
+  {% endif %}
 </table>
 </div>

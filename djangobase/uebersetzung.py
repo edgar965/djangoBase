@@ -21,6 +21,7 @@ import hashlib
 import threading
 import time
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import connection
 
@@ -151,10 +152,27 @@ def text_holen(text, sprache, schluessel=None):
         _quelle_aktualisieren(key, text)
     if sprache == BASIS:
         return text
-    eintrag = _katalog["spr"].get(sprache, {}).get(key)
-    if eintrag and eintrag[0] == _hash(text):
-        return eintrag[1]
+    for s in dict.fromkeys((sprache, _rueckfall())):
+        ergebnis = _uebersetzt(s, key, text) if s and s != BASIS else None
+        if ergebnis is not None:
+            return ergebnis
     return text
+
+
+def _rueckfall():
+    """``DJANGOBASE["uebersetzung_rueckfall"]``: Sprache für Texte ohne Übersetzung in der gewählten, z. B.
+    "en" (StayNestor 15.12.2026: „Wenn es die Sprache nicht gibt, dann soll Englisch angezeigt werden“).
+    Leer = deutscher Text wie bisher. Direkt aus den Settings statt über ``conf()``, weil es je Text läuft."""
+    return (getattr(settings, "DJANGOBASE", None) or {}).get("uebersetzung_rueckfall") or ""
+
+
+def _uebersetzt(sprache, key, text):
+    """Die gültige Übersetzung oder ``None``. Als fehlend zählen: veraltet (anderer Quell-Hash) und ein
+    Platzhalter „[PL] <deutscher Text>“ — so bereitet StayNestor Sprachen vor, bevor übersetzt wird."""
+    eintrag = _katalog["spr"].get(sprache, {}).get(key)
+    if not eintrag or eintrag[0] != _hash(text) or eintrag[1] == f"[{sprache.upper()}] {text}":
+        return None
+    return eintrag[1]
 
 
 def _registrieren(key, text):

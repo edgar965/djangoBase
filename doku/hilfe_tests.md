@@ -143,7 +143,7 @@ Einstellungen, Vorlagen und Quelltext, nicht Daten.
 **Ein Wirt, der kein Konsument ist, sagt das** (18.09.2026): `DJANGOBASE_KONFORM =
 False` in seinen Settings — dann überspringen die Klassen auf `konform/basis.py
 KonformTest` mit Grund, statt 19 rote Fälle über ein Projekt ohne Vorlagen, Menü
-und LOGGING zu melden. So steht es im Prüf-Wirt `A:\tmp_dbhost`. Die
+und LOGGING zu melden. So steht es im Prüf-Wirt (Vorlage `testwirt/settings.py`). Die
 `GegenprobeTest`-Klassen (trifft das Muster das Gemeinte?) laufen überall.
 
 **Was sie durchsuchen dürfen, entscheidet `tests/konform/quellen.py`** — eine
