@@ -22,8 +22,9 @@
      1. ``data-sort`` an der Zelle (<td data-sort="17.4">17,4 GB</td>)
         Der verlässliche Weg: Der Server schreibt den Rohwert hin, und die
         Anzeige darf beliebig formatiert sein.
-     2. Der Zelltext, als DEUTSCHE Zahl gelesen ("1.234,5" -> 1234.5). Erkennt
-        sie eine Zahl in BEIDEN verglichenen Zellen, wird numerisch sortiert.
+     2. Der Zelltext, als DEUTSCHES Datum ("16.12.2026 03:47", tabellen_datum.js)
+        oder als DEUTSCHE Zahl gelesen ("1.234,5" -> 1234.5). Erkennt sie einen
+        Wert in BEIDEN verglichenen Zellen, wird numerisch sortiert.
      3. Sonst Text, über localeCompare mit numeric:true ("Kapitel 9" < "Kapitel 10").
 
    Leere Zellen landen IMMER am Ende - in beiden Richtungen. Ein Feld ohne Wert
@@ -41,6 +42,7 @@
 import { Sortierklick } from '/static/djangobase/js/tabellen_sortierklick.js';
 // Wo gemerkt wird (localStorage; opt-in je Benutzer beim Server) - tabellen_speicher.js.
 import { TabellenSpeicher } from './tabellen_speicher.js';
+import { TabellenDatum } from './tabellen_datum.js';
 
 const SPEICHER = 'dbTabSort:';
 
@@ -200,6 +202,8 @@ export class TabellenSortierung {
   static _zahl(text) {
     if (typeof text === 'number') return text;
     if (typeof text !== 'string') return null;
+    const datum = TabellenDatum.wert(text);   // „16.12.2026“ ist kein 16122026
+    if (datum !== null) return datum;
     const bruch = text.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*\/\s*(\d+(?:[.,]\d+)?)$/);
     if (bruch) {
       const z = parseFloat(bruch[1].replace(',', '.'));
