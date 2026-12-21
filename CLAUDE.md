@@ -55,5 +55,5 @@ assistant (:8001), WalkHop, NoiseSpy (Server per Dateikopie), HumanBodyWeb (:808
 SchweizerMakler (:8092), StayNestor (:8095, live als Dateikopie unter `/srv/shared/djangoBase`). Für vollständige Suchen
 `rg --no-ignore` oder `grep -r` — ripgrep übersieht Projekte hinter `.gitignore`.
 
-Weitere Doku in `doku/`: `werkzeugkaesten.md`, `hilfe_tests.md`, `frontend_bausteine.md`, `hilfe_jobs.md`,
+Weitere Doku in `doku/`: `aktionslog.md`, `werkzeugkaesten.md`, `hilfe_tests.md`, `frontend_bausteine.md`, `hilfe_jobs.md`,
 `theme_seite.md`, `HOWTO_INTEGRATION_THEMING.md`.

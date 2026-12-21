@@ -18,6 +18,14 @@ class DjangoBaseConfig(AppConfig):
         self._aufzeichnung_einhaengen()
         self._cache_header_einhaengen()
         self._joblaeufe_mitschreiben()
+        self._aktionslog_einschalten()
+
+    @staticmethod
+    def _aktionslog_einschalten():
+        """Bedienung im Browser → ``client.log``, wenn ``DJANGOBASE["aktionslog"]`` es will."""
+        from .aktionslog import Aktionslog
+
+        Aktionslog.einschalten()
 
     @staticmethod
     def _joblaeufe_mitschreiben():

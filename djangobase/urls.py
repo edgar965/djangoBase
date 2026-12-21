@@ -37,6 +37,7 @@ from .views import (
     WorkflowsView,
     api_system_stats,
 )
+from .views.aktionslog import AktionslogView
 from .views.ki_modelle import KiModelleView
 from .views.languageserver import LanguageServerView
 from .views.languageserver_referenzen import LanguageServerReferenzenView
@@ -56,6 +57,8 @@ urlpatterns = [
     path("versionen/", VersionsView.as_view(), name="versionen"),
     path("logs/", LogsView.as_view(), name="logs"),
     path("logs/leeren/", LogsClearView.as_view(), name="logs_leeren"),
+    # Was der Benutzer im Browser tut (``doku/aktionslog.md``); 404, solange ein Projekt es nicht einschaltet.
+    path("logs/aktion/", AktionslogView.as_view(), name="logs_aktion"),
     path("tests/", TestsView.as_view(), name="tests"),
     # Laufzeit eines im Browser gefahrenen UI-Tests. Der EINZIGE
     # Schreib-Endpunkt der Tests-Seite; Grenzen siehe testdauer.py.

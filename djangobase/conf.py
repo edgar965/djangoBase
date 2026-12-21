@@ -37,6 +37,10 @@ DEFAULTS = {
         ("django", "Django-Server", "django.log", None),
         ("server", "Server-Start", "server.log", None),
     ],
+    # Jede Bedienung im Browser nach client.log (doku/aktionslog.md): False, True, „ohne_inhalte“ oder „ids“.
+    "aktionslog": False,
+    # Nur diese Benutzernamen, z. B. auf öffentlichen Servern; None: alle.
+    "aktionslog_konten": None,
     # Versionen
     "version": "",
     "version_pakete": ["django"],

@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.utils.module_loading import import_string
 from django.views import View
 
+from ..aktionslog import Aktionslog
 from ..conf import conf
 from ..log_classifier import LogClassifier
 from ..mixins import ZugriffMixin
@@ -162,7 +163,7 @@ def _resolve_log_config(request, c) -> tuple[Path, list]:
                 log_dir = d
         else:
             sources = result
-    return Path(str(log_dir)), list(sources)
+    return Path(str(log_dir)), Aktionslog.quellen(list(sources))
 
 
 def _stat(p: Path | None) -> dict | None:
