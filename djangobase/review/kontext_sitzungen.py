@@ -6,14 +6,15 @@ wird gesucht, welche es ueberhaupt gibt. Zwei Fragen, zwei Klassen.
 
 WIE DER ORDNERNAME ENTSTEHT
 ===========================
-Claude Code legt je Projektpfad einen Ordner unter
-``~/.claude/projects/`` an. Der Name ist der Pfad mit ersetzten
-Sonderzeichen: ``A:\\assistant`` wird zu ``a--assistant``. Die Regel ist
+Claude Code legt je Projektpfad einen Ordner unter ``projects/`` seines
+Konfigurationsordners an (``CLAUDE_CONFIG_DIR``, sonst ``~/.claude``).
+Der Name ist der Pfad mit ersetzten Sonderzeichen: ``A:\\assistant`` wird zu ``a--assistant``. Die Regel ist
 nicht dokumentiert, deshalb wird sie hier NICHT geraten: Zuerst wird der
 abgeleitete Name versucht, und wenn es ihn nicht gibt, wird unter allen
 Ordnern der gesucht, dessen Protokolle den Projektpfad nennen.
 """
 
+import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -27,7 +28,9 @@ class Sitzungen:
 
     def __init__(self, projektpfad, wurzel=None):
         self.projektpfad = Path(projektpfad)
-        self.wurzel = Path(wurzel) if wurzel else (Path.home() / ".claude" / "projects")
+        # Wie Claude Code selbst: CLAUDE_CONFIG_DIR, sonst ~/.claude (Edgar 18.12.2026: Ordner liegt auf A:).
+        claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        self.wurzel = Path(wurzel) if wurzel else claude / "projects"
 
     def ordner(self):
         """Der Protokollordner dieses Projekts — oder ``None``."""

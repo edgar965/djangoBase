@@ -41,14 +41,15 @@ class Antwortprobe:
     """Eine winzige ASGI-Anwendung, die eine Antwort schickt und mitschreibt,
     welche Kopfzeilen dabei herauskommen."""
 
-    def __init__(self, kopfzeilen=None):
+    def __init__(self, kopfzeilen=None, status=200):
         self.kopfzeilen = kopfzeilen or [(b"content-type", b"text/javascript")]
+        self.status = status
         self.gesehen = None
         self.aufgerufen = 0
 
     async def __call__(self, scope, receive, send):
         self.aufgerufen += 1
-        await send({"type": "http.response.start", "status": 200, "headers": list(self.kopfzeilen)})
+        await send({"type": "http.response.start", "status": self.status, "headers": list(self.kopfzeilen)})
         await send({"type": "http.response.body", "body": b"x"})
 
     def lauf(self, pfad, query=b"", typ="http", mit_schluesselwoertern=False):
@@ -96,6 +97,23 @@ class WasWelcheKopfzeileBekommt(SimpleTestCase):
 
     def test_statik_mit_kennung_bleibt_ein_jahr(self):
         kopf = Antwortprobe().lauf("/static/app/x.css", query=b"v=17")
+        self.assertEqual(kopf.get(b"cache-control"), STATIK.encode())
+
+    def test_eine_404_mit_kennung_wird_nicht_abgelegt(self):
+        """DER FALL VOM 25.12.2026 (consequenter, Spielserver 8101): Die 404
+        für `themes.css?v=…` bekam ein Jahr `immutable`, Chrome hielt sie fest,
+        und die Seite blieb ohne Gestaltung, als der Server längst wieder lief."""
+        probe = Antwortprobe([(b"content-type", b"text/html")], status=404)
+        kopf = probe.lauf("/static/djangobase/css/themes.css", query=b"v=1798189855")
+        self.assertEqual(kopf.get(b"cache-control"), b"no-store")
+
+    def test_ein_500_ohne_kennung_auch_nicht(self):
+        kopf = Antwortprobe(status=500).lauf("/static/app/x.css")
+        self.assertEqual(kopf.get(b"cache-control"), b"no-store")
+
+    def test_ein_304_mit_kennung_bleibt_ein_jahr(self):
+        """304 bestätigt die abgelegte Datei; sie darf weiter liegen bleiben."""
+        kopf = Antwortprobe(status=304).lauf("/static/app/x.css", query=b"v=17")
         self.assertEqual(kopf.get(b"cache-control"), STATIK.encode())
 
     def test_eine_leere_kennung_zaehlt_nicht(self):

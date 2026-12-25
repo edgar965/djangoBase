@@ -32,7 +32,20 @@ WAS GESETZT WIRD
                               Expires: 0
     Statik MIT ?v=            Cache-Control: public, max-age=31536000, immutable
     Statik OHNE ?v=           Cache-Control: no-cache
+    Statik mit Fehlerstatus   Cache-Control: no-store  (404, 500 …, auch mit ?v=)
     alles andere              unangetastet
+
+WARUM EIN FEHLER NIE LIEGEN BLEIBT (25.12.2026)
+===============================================
+Bis dahin bekam jede Antwort unter ``/static/`` mit ``?v=`` ein Jahr
+``immutable`` — auch eine 404. In consequenter lieferte der Spielserver (8101)
+von 10:15 bis 10:42 die djangoBase-Statik nicht aus; die 404 liefen durch diese
+Middleware, und Chrome hielt sie fest. Nach der Behebung des Servers zeigte die
+Seite weiter kein Menü und keine Themes: Der Server sah keine einzige Anfrage
+nach ``themes.css``, Chrome antwortete selbst mit 404. Erst ``fetch(…,
+{cache: "reload"})`` ersetzte die Einträge. Die Kennung ändert sich nur mit den
+djangoBase-Dateien, der Fehler hätte also bis zur nächsten Änderung dort
+gehalten.
 
 WARUM ``no-cache`` UND NICHT „unangetastet" (05.09.2026)
 ========================================================
@@ -100,6 +113,9 @@ STATIK = "public, max-age=%d, immutable" % EIN_JAHR
 #: selbst und liefert Tage alte Module aus, ohne zu fragen.
 NACHFRAGEN = "no-cache"
 
+#: Fehlerantwort unter einer Statik-Adresse: gar nicht ablegen (siehe Modulkopf, 25.12.2026).
+FEHLER = "no-store"
+
 
 class CacheHeaderMiddleware(ZweiwegMiddleware):
     """Setzt die Cache-Header — je nach Art der Antwort verschieden.
@@ -122,6 +138,15 @@ class CacheHeaderMiddleware(ZweiwegMiddleware):
         # eine Ausnahme hier darf keine Seite kosten.
         self._setzen(request, antwort)
 
+    @staticmethod
+    def geliefert(status):
+        """Kam die Datei an? Nur dann darf sie liegen bleiben (2xx und 304).
+
+        Auch von ``StatikKopfzeilen`` (ASGI-Hülle) benutzt, damit beide Wege
+        dieselbe Grenze ziehen."""
+        status = int(status or 0)
+        return 200 <= status < 300 or status == 304
+
     # ----------------------------------------------------------------- intern
     @staticmethod
     def _erlaubt(pfad):
@@ -141,6 +166,9 @@ class CacheHeaderMiddleware(ZweiwegMiddleware):
         statik = getattr(settings, "STATIC_URL", "/static/") or "/static/"
 
         if pfad.startswith(statik):
+            if not self.geliefert(antwort.status_code):
+                antwort["Cache-Control"] = FEHLER
+                return
             # NUR MIT KENNUNG (das ist der Punkt): Ohne ``?v=`` wäre ein Jahr
             # Cache eine Falle — eine geänderte Datei käme nie mehr an.
             antwort["Cache-Control"] = STATIK if request.GET.get("v") else NACHFRAGEN

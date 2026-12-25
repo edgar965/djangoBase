@@ -39,9 +39,11 @@ const { zeitenSchreiben, esc } =
 
     // testcases.js + runner.js als Text holen (zum Injizieren ins Iframe) und
     // testcases.js zusätzlich hier laden, um die Liste aufzubauen.
+    // no-store: Die Adressen tragen keine Fassung; sonst liefert der Browser nach einer Änderung noch die alten
+    // Testfälle (consequenter 25.12.2026: Der geänderte Fall lief zweimal mit dem alten Text).
     Promise.all([
-        fetch(RUNNER_URL).then(function (r) { return r.text(); }),
-        fetch(CASES_URL).then(function (r) { return r.text(); })
+        fetch(RUNNER_URL, {cache: "no-store"}).then(function (r) { return r.text(); }),
+        fetch(CASES_URL, {cache: "no-store"}).then(function (r) { return r.text(); })
     ]).then(function (txt) {
         runnerText = txt[0]; casesText = txt[1];
         try { (0, eval)(casesText); } catch (e) {}      // definiert window.SPIN.testcases hier

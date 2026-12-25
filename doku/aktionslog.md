@@ -22,8 +22,10 @@ das Skript nicht, und ihre Meldungen nimmt der Server nicht an (404). Ohne Eintr
 
 **Öffentliche Server** (staynestor.com, walkhop.com, noisespy.com): `"ids"` für alle (Edgar, 21.12.2026: „Kannst du das
 Logging für alle einschalten und die Personendaten irgendwie verschlüsseln als IDs?“). Lokal bleibt es bei `ohne_inhalte`
-oder `True`. Auf WalkHop und NoiseSpy liegt eine ältere djangoBase-Kopie, in die nur diese Funktion kam; dort bindet
-`aktionslog_middleware.py` das Skript über `static()` ein. Die nächste vollständige Übertragung ersetzt das von selbst.
+oder `True`. Auf WalkHop liegt eine ältere djangoBase-Kopie, in die nur diese Funktion kam; dort bindet
+`aktionslog_middleware.py` das Skript über `static()` mit fester Fassung ein (`?v=20261222`, bei jeder Änderung am Skript
+hochzählen). Die nächste vollständige Übertragung ersetzt das von selbst. NoiseSpy hat seit 22.12.2026 das ganze
+djangoBase.
 
 **3DTools** hat sein eigenes Aktionsprotokoll in derselben Datei; beide zusammen schrieben jeden Klick doppelt.
 
@@ -35,7 +37,13 @@ oder `True`. Auf WalkHop und NoiseSpy liegt eine ältere djangoBase-Kopie, in di
 ```
 
 Seite geöffnet und verlassen, Klicks, geänderte Felder mit neuem Wert, Enter/Escape/Kürzel, abgeschickte Formulare,
-Meldungsfenster, Fehler im Skript, Tab verdeckt oder wieder da. Ist der Server weg, kommen die Meldungen nach („vor 12 s“).
+Meldungsfenster, Fehler im Skript. Ist der Server weg, kommen die Meldungen nach („vor 12 s“). Browser und Version bei
+`seite_offen` ergänzt der Server aus dem Kopf `User-Agent` (`Aktionslog.browser`).
+
+**§ 25 TDDDG** (22.12.2026): Das Skript liest nichts aus dem Gerät (kein `navigator`, keine Sichtbarkeit des Tabs) und
+speichert dort nichts. Auslesen per Skript gilt als Zugriff auf das Endgerät und bräuchte eine Einwilligung (DSK,
+Orientierungshilfe Digitale Dienste, Rn. 24 und 78). Neue Meldungen dürfen nur festhalten, was auf der eigenen Seite
+geschieht.
 
 **Nie darin:** getippter Text Zeichen für Zeichen, Kennwörter, Dateien, versteckte Felder, Zahlungs- und Einmalcode-Felder
 und alles in einem Element mit `data-nicht-protokollieren`.

@@ -114,6 +114,8 @@ nichts, übernimmt Google — erster Nutzer StayNestor), Jobs-Seite.
   Punkt). Bekommt die feste Liste und baut Kopien;
   wirft sie oder liefert keine Liste, bleibt das feste Menü und `djangobase.nav` loggt. Läuft bei JEDER Seite —
   leichte Quellen nehmen. Tests und `testdeckung` lesen nur den festen Teil.
+- `hilfe_extra`: Ein Eintrag mit `"vorn": True` steht in der Hilfe-Gruppe vor den Seiten von djangoBase, sonst dahinter
+  (21.12.2026, consequenter; nur `_nav.html`).
 - `skills2_register` (Vorgabe `["fn"]`), `skills2_abrufklassen` (`["Serverabruf"]`), `skills2_funktionsgrenze` (90),
   `skills2_ignorieren`, `jobs_ausschluss` (Befehle, die auf der Jobs-Seite nicht als Ablauf gelten), `struktur`
   (Grenzen, Schalter, Bestandslisten der Strukturtests), `test_bereiche`/`test_kategorien` (`doku/hilfe_tests.md`).

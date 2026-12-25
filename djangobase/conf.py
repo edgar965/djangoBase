@@ -85,6 +85,10 @@ DEFAULTS = {
     #
     # Beispiel: DJANGOBASE["test_basen"] = ["TestCategory"]
     "test_basen": [],
+    # Ressourcenleiste (GPU, VRAM, Temp, CPU, RAM, Net, Platten): 1 wie bisher; 2 zeigt an zweiter Stelle den
+    # Prozess, der die Karte am meisten belegt, mit Liste der übrigen bei Klick (Edgar 25.12.2026, erst in
+    # consequenter). Das Projekt-Template wählt damit system_stats.js oder system_stats2.js.
+    "ressourcenleiste": 1,
     # ----- Hilfe -> Aktuell (rollierendes Fenster, Claude-CLI) --------------
     # Die Seite erscheint in JEDEM Projekt. Geschrieben wird ueber
     # `manage.py aktuell` (kein HTTP-Schreibweg). None -> <log_verzeichnis>/aktuell.jsonl

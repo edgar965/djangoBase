@@ -124,7 +124,14 @@
   // Die Leiste bringt Aufbau, CSS und Takt selbst mit - hier steht nur, WOHIN.
   // Fehlt psutil auf der Maschine, bleiben die Werte auf "–"; die Seite bleibt
   // in jedem Fall benutzbar (die View antwortet auch im Fehlerfall mit 200).
-  import { SystemStatsLeiste } from '/static/djangobase/js/system_stats.js?v={{ djangobase.statik_v }}';
-  SystemStatsLeiste.binden('lgSysStats');
+  // DJANGOBASE["ressourcenleiste"]: 1 = alte Leiste (Vorgabe), 2 = mit GPU-Prozessen.
+  {% if djangobase.ressourcenleiste == 2 %}
+  import { SystemStatsLeiste2 as Leiste }
+    from '/static/djangobase/js/system_stats2.js?v={{ djangobase.statik_v }}';
+  {% else %}
+  import { SystemStatsLeiste as Leiste }
+    from '/static/djangobase/js/system_stats.js?v={{ djangobase.statik_v }}';
+  {% endif %}
+  Leiste.binden('lgSysStats');
 </script>
 {% endblock %}

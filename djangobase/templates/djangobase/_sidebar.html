@@ -61,11 +61,13 @@
     <ul class="nav flex-column">
         {% comment %}WICHTIG: Untermenü-Schlüssel heißt "untermenu" (NICHT "items"),
         da it.items in Django-Templates auf die dict.items-Methode auflöst und
-        damit immer truthy wäre -> jeder Punkt würde fälschlich aufklappbar.{% endcomment %}
+        damit immer truthy wäre -> jeder Punkt würde fälschlich aufklappbar.
+        Wahlweise je Eintrag "klasse": CSS-Klassen für den Verweis, z. B. "fst-italic"
+        für noch nicht gebaute Einträge (consequenter, Edgar 22.12.2026).{% endcomment %}
         {% for it in djangobase.menu %}
             {% if it.untermenu %}
             <li class="nav-item">
-                <a class="nav-link menu-toggle" data-bs-toggle="collapse" href="#m{{ forloop.counter }}">
+                <a class="nav-link menu-toggle{% if it.klasse %} {{ it.klasse }}{% endif %}" data-bs-toggle="collapse" href="#m{{ forloop.counter }}">
                     <i class="bi {{ it.icon }}"></i> {{ it.label }}
                     <i class="bi bi-chevron-down float-end"></i>
                 </a>
@@ -79,7 +81,7 @@
                         {% for s in it.untermenu %}
                             {% if s.untermenu %}
                             <li class="nav-item">
-                                <a class="nav-link menu-toggle" data-bs-toggle="collapse" href="#m{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
+                                <a class="nav-link menu-toggle{% if s.klasse %} {{ s.klasse }}{% endif %}" data-bs-toggle="collapse" href="#m{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
                                     <i class="bi {{ s.icon }}"></i> {{ s.label }}
                                     <i class="bi bi-chevron-down float-end"></i>
                                 </a>
@@ -94,34 +96,34 @@
                                         {% for t in s.untermenu %}
                                             {% if t.untermenu %}
                                             <li class="nav-item">
-                                                <a class="nav-link menu-toggle" data-bs-toggle="collapse" href="#m{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
+                                                <a class="nav-link menu-toggle{% if t.klasse %} {{ t.klasse }}{% endif %}" data-bs-toggle="collapse" href="#m{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
                                                     <i class="bi {{ t.icon }}"></i> {{ t.label }}
                                                     <i class="bi bi-chevron-down float-end"></i>
                                                 </a>
                                                 <div class="collapse" id="m{{ forloop.parentloop.parentloop.counter }}-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
                                                     <ul class="nav flex-column submenu">
                                                         {% for v in t.untermenu %}
-                                                        <li><a class="nav-link" href="{{ v.url }}"><i class="bi {{ v.icon }}"></i> {{ v.label }}</a></li>
+                                                        <li><a class="nav-link{% if v.klasse %} {{ v.klasse }}{% endif %}" href="{{ v.url }}"><i class="bi {{ v.icon }}"></i> {{ v.label }}</a></li>
                                                         {% endfor %}
                                                     </ul>
                                                 </div>
                                             </li>
                                             {% else %}
-                                            <li><a class="nav-link" href="{{ t.url }}"><i class="bi {{ t.icon }}"></i> {{ t.label }}</a></li>
+                                            <li><a class="nav-link{% if t.klasse %} {{ t.klasse }}{% endif %}" href="{{ t.url }}"><i class="bi {{ t.icon }}"></i> {{ t.label }}</a></li>
                                             {% endif %}
                                         {% endfor %}
                                     </ul>
                                 </div>
                             </li>
                             {% else %}
-                            <li><a class="nav-link" href="{{ s.url }}"><i class="bi {{ s.icon }}"></i> {{ s.label }}</a></li>
+                            <li><a class="nav-link{% if s.klasse %} {{ s.klasse }}{% endif %}" href="{{ s.url }}"><i class="bi {{ s.icon }}"></i> {{ s.label }}</a></li>
                             {% endif %}
                         {% endfor %}
                     </ul>
                 </div>
             </li>
             {% else %}
-            <li class="nav-item"><a class="nav-link" href="{{ it.url }}"><i class="bi {{ it.icon }}"></i> {{ it.label }}</a></li>
+            <li class="nav-item"><a class="nav-link{% if it.klasse %} {{ it.klasse }}{% endif %}" href="{{ it.url }}"><i class="bi {{ it.icon }}"></i> {{ it.label }}</a></li>
             {% endif %}
         {% endfor %}
 

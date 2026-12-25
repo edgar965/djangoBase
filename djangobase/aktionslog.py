@@ -10,6 +10,7 @@ ein Eintrag in ``MIDDLEWARE`` oder ein neuer Parameter in ``dblog.config`` ließ
 
 import logging
 import os
+import re
 from pathlib import Path
 
 from django.conf import settings
@@ -36,6 +37,11 @@ class Aktionslog:
     SPAET_MS = 3000
     STUFEN = {"error": logging.ERROR, "fehler": logging.ERROR}
     STUFEN |= dict.fromkeys(("warning", "warn", "warnung"), logging.WARNING)
+    #: Browser und Version aus dem Kopf ``User-Agent``, den der Browser ohnehin mitschickt. Bis 22.12.2026
+    #: las das Skript ``navigator.userAgent``; das ist nach § 25 TDDDG ein Zugriff auf das Endgerät (DSK,
+    #: Orientierungshilfe Digitale Dienste, Rn. 24). Dieselben Muster wie damals im Skript: Opera, Edge,
+    #: Firefox vor Chrome.
+    BROWSER = (re.compile(r"(OPR|Edg|Firefox)/[\d.]+"), re.compile(r"Chrome/[\d.]+"))
 
     # --- Einschalten
 
@@ -131,6 +137,13 @@ class Aktionslog:
         return " ".join(str(text if text is not None else "").split())[:laenge]
 
     @classmethod
+    def browser(cls, request) -> str:
+        """``Chrome/131.0.0.0`` und ähnlich aus dem Kopf der Anfrage, sonst „Browser unbekannt“."""
+        kopf = request.META.get("HTTP_USER_AGENT", "") if request is not None else ""
+        treffer = next((t for muster in cls.BROWSER if (t := muster.search(kopf))), None)
+        return treffer[0] if treffer else "Browser unbekannt"
+
+    @classmethod
     def schreiben(cls, daten: dict, request=None) -> int:
         """``{seite, tab, eintraege: [{aktion, detail, stufe, alter_ms}]}`` → Zahl der Zeilen."""
         eintraege = daten.get("eintraege") if isinstance(daten, dict) else None
@@ -148,7 +161,10 @@ class Aktionslog:
         gut = [e for e in eintraege[: cls.EINTRAEGE] if isinstance(e, dict)]
         for e in gut:
             text = f"{wo} {sauber(cls.zeile(e.get('aktion'), 40)) or '?'}"
-            detail = sauber(cls.zeile(e.get("detail"), laenge))
+            detail = e.get("detail")
+            if e.get("aktion") == "seite_offen":
+                detail = f"{detail} · {cls.browser(request)}"
+            detail = sauber(cls.zeile(detail, laenge))
             if detail:
                 text += f" - {detail}"
             alter = e.get("alter_ms")

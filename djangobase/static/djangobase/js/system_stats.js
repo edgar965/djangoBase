@@ -190,7 +190,11 @@ export class SystemStatsLeiste {
       (dn == null && up == null) ? '–' : `${this._mbit(dn)} ↓ ${this._mbit(up)} ↑`,
       'Netzwerk-Belastung (Mbit/s, Down/Up aller Interfaces)');
     this._setzenDisks(d.disks || []);
+    this._weitere(d);
   }
+
+  /** Für Unterklassen (Ressourcenleiste 2, system_stats2.js): die ganze Antwort nach dem Setzen. Hier leer. */
+  static _weitere(_d) {}
 
   /** Mbit/s knapp: unter 10 mit einer Nachkommastelle, darüber gerundet. */
   static _mbit(v) {

@@ -164,6 +164,9 @@ def djangobase(request):
             # Mehrere Zeichen mit Cache-Kennung (26.08.2026, aus CamTrack).
             "favicons": c.get("favicons", ()),
             "farben": c["farben"],
+            # 1 oder 2 (conf.py); fehlt der Schlüssel, weil der Server noch alt läuft,
+            # wählt das Template Leiste 1.
+            "ressourcenleiste": c.get("ressourcenleiste", 1),
             "base_template": c["base_template"],
             "menu": _menue(c, request),
             "version": c["version"],
@@ -230,19 +233,30 @@ def djangobase(request):
             # Nicht „sidebar_js“: unter dem Namen lag am 14.12.2026 kurz ein Aufruf, den laufende Server ohne
             # Neustart (shortlongx, --noreload) noch im Speicher haben und der dort jede Seite brach.
             "sidebar_adresse": _sidebar_js,
+            # Ebenso der Ziehgriff (resizable_sidebar): mit {% static %} lag er ohne Fassung im Pfad, gegen
+            # cachekonzept.py (consequenter 24.12.2026, Seitenprüfung: 420 von 420 Seiten).
+            "sidebar_resizer_adresse": _sidebar_resizer_js,
         }
     }
 
 
 def _sidebar_js():
-    """Adresse von sidebar.js mit Fassung im Pfad, sonst leer (``_shell.html`` nimmt dann ``{% static %}``).
+    return _fassungsadresse("djangobase/js/sidebar.js")
+
+
+def _sidebar_resizer_js():
+    return _fassungsadresse("djangobase/js/sidebar_resizer.js")
+
+
+def _fassungsadresse(pfad):
+    """Adresse einer Statikdatei mit Fassung im Pfad, sonst leer (``_shell.html`` nimmt dann ``static``).
     ``getattr``: Ein laufender Server kann dieses Modul neu laden, ``fassungsstatik`` aber noch alt im
     Speicher haben (shortlongx 14.12.2026: AttributeError auf jeder Seite bis zum Neustart)."""
     adresse = getattr(Fassungsstatik, "adresse", None)
     try:
-        return adresse("djangobase/js/sidebar.js") if adresse else ""
+        return adresse(pfad) if adresse else ""
     except Exception:  # die Hülle darf daran nie scheitern
-        log.exception("sidebar.js: Fassungsadresse nicht bestimmbar")
+        log.exception("%s: Fassungsadresse nicht bestimmbar", pfad)
         return ""
 
 

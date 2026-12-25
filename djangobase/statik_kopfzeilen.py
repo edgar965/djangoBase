@@ -52,7 +52,7 @@ ab.
 
 from django.conf import settings
 
-from .cache_middleware import NACHFRAGEN, STATIK
+from .cache_middleware import FEHLER, NACHFRAGEN, STATIK, CacheHeaderMiddleware
 
 __all__ = ["StatikKopfzeilen"]
 
@@ -85,7 +85,10 @@ class StatikKopfzeilen:
         async def gesetzt(nachricht):
             if nachricht.get("type") == "http.response.start":
                 nachricht = dict(nachricht)
-                nachricht["headers"] = self._ergaenzt(nachricht.get("headers") or [], kopfzeile)
+                # Eine Fehlerantwort (404 …) nie ablegen, auch mit ``?v=`` nicht (25.12.2026,
+                # Grund im Kopf von ``cache_middleware``).
+                wert = kopfzeile if CacheHeaderMiddleware.geliefert(nachricht.get("status")) else FEHLER
+                nachricht["headers"] = self._ergaenzt(nachricht.get("headers") or [], wert)
             await send(nachricht)
 
         await self.app(scope, receive, gesetzt)

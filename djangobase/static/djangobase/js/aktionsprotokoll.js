@@ -7,14 +7,17 @@
  * `"aktionslog": "ohne_inhalte"` fehlt, was in Feldern, Links, Zeilen und Meldungsfenstern steht (Personendaten). Mit
  * `"ids"` ebenso, und was als „Text“ oder ⟦Adresse⟧ hinausgeht, ersetzt der Server durch Kennungen.
  *
- *   seite_offen / seite_verlassen   Adresse, Browser, sichtbar oder nicht
+ *   seite_offen / seite_verlassen   Adresse; Browser und Version ergänzt der Server aus dem Kopf `User-Agent`
  *   klick / rechtsklick             Knopf, Link, Feld oder Fläche; `GESPERRT` bei gesperrtem Knopf
  *   aenderung                       Auswahl, Häkchen, Schieber, Textfeld nach dem Verlassen, mit dem neuen Wert
  *   taste                           nur Enter, Escape, Entf, F-Tasten und Strg/Alt-Kürzel, nie getippter Text
  *   absenden                        ein Formular
  *   alert / confirm / prompt        der gezeigte Text, bei confirm und prompt die Antwort
  *   js_fehler / js_ablehnung / lade_fehler
- *   sichtbarkeit / adresse          Tab verdeckt oder wieder da, `#`-Wechsel
+ *   adresse                         `#`-Wechsel
+ *
+ * § 25 TDDDG (22.12.2026, Orientierungshilfe Digitale Dienste der DSK, Rn. 24 und 78): Das Modul liest keine
+ * Eigenschaften des Geräts oder Browsers aus (kein `navigator`, keine Sichtbarkeit) und speichert dort nichts.
  *
  * Eigene Meldungen einer Seite: `(window.djbAktionslog ??= []).push({ aktion, detail, stufe })`. Das geht auch, bevor
  * dieses Modul geladen ist. Nie protokolliert werden Kennwörter, Dateien, Zahlungs- und Einmalcode-Felder und alles in
@@ -118,8 +121,8 @@ export class Aktionsprotokoll {
   }
 
   anmelden() {
-    const kenn = navigator.userAgent.match(/(OPR|Edg|Firefox)\/[\d.]+/) ?? navigator.userAgent.match(/Chrome\/[\d.]+/);
-    this.melden('seite_offen', `${this.adresse()} · ${kenn ? kenn[0] : 'Browser unbekannt'} · ${document.visibilityState}`);
+    // Browser und Version ergänzt der Server aus dem Kopf der Anfrage (`Aktionslog.browser`), nicht dieses Skript.
+    this.melden('seite_offen', this.adresse());
     // Erfassungsphase: Die Bedienung steht im Protokoll, auch wenn ein Zuhörer weiter unten sie schluckt.
     const hoeren = (art, tun, wo = document) => wo.addEventListener(art, (e) => this.sicher(tun, e), true);
     hoeren('click', this.klick);
@@ -127,7 +130,6 @@ export class Aktionsprotokoll {
     hoeren('change', this.aenderung);
     hoeren('keydown', this.taste);
     hoeren('submit', this.absenden);
-    hoeren('visibilitychange', () => this.melden('sichtbarkeit', document.visibilityState));
     hoeren('hashchange', () => this.melden('adresse', this.adresse()), window);
     hoeren('error', this.fehler, window);
     hoeren('unhandledrejection', (e) => this.melden('js_ablehnung', this.fehlertext(e.reason, e.reason?.message || e.reason), 'error'), window);

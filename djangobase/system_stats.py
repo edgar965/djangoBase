@@ -259,6 +259,13 @@ class SystemStats:
             _HG = HintergrundCache("system-stats", cls._messen, _TTL)
         return _HG.holen()
 
+    @staticmethod
+    def _leiste() -> int:
+        """``DJANGOBASE["ressourcenleiste"]``: 1 (Vorgabe) oder 2 (mit Prozessen auf der Karte)."""
+        from .conf import conf
+
+        return conf().get("ressourcenleiste", 1)
+
     @classmethod
     def _messen(cls):
         """Eine echte Messung (kostet ~0,22 s) - läuft im Hintergrund-Thread."""
@@ -302,5 +309,10 @@ class SystemStats:
         # `_HG`, dieser Eintrag wurde nie wieder gelesen. `net_vor` (oben) bleibt -
         # er traegt den vorherigen Netzwerk-Zaehlerstand fuer die Differenz.
         daten["disks"] = cls._disk_io(jetzt)
+        # Nur Ressourcenleiste 2 fragt pmon (0,23 s); Leiste 1 bleibt, wie sie war.
+        if _gpu and cls._leiste() == 2:
+            from .gpu_prozesse import GpuProzesse
+
+            daten["gpu_prozesse"] = GpuProzesse.lesen()
         _CACHE["ts"] = jetzt
         return daten

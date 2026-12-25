@@ -107,6 +107,23 @@ class StatikCachenTest(KonformTest):
         self.assertIn("immutable", steuerung)
         self.assertNotIn("no-store", steuerung)
 
+    def test_eine_404_mit_kennung_wird_nicht_abgelegt(self):
+        """Eine Fehlerseite unter einer Statik-Adresse darf nie liegen bleiben.
+
+        BIS ZUM 25.12.2026 bekam auch die 404 ein Jahr `immutable`. In
+        consequenter lieferte der Spielserver die djangoBase-Statik eine halbe
+        Stunde lang nicht aus; Chrome hielt die 404 fest und zeigte die Seite
+        ohne Menü und Themes weiter, als der Server längst wieder lief.
+        """
+        antwort = _durch(
+            HttpResponse(b"nicht da", status=404),
+            pfad="/static/djangobase/css/themes.css",
+            v="1798189855",
+        )
+        steuerung = (antwort.get("Cache-Control") or "").lower()
+        self.assertIn("no-store", steuerung)
+        self.assertNotIn("immutable", steuerung)
+
     def test_statik_ohne_kennung_wird_nachgefragt(self):
         """Ohne Kennung: liegen bleiben ja, ungefragt ausliefern nein.
 

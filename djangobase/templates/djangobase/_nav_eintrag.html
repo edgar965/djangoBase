@@ -31,7 +31,7 @@ DIE DREI BAUARTEN
     {'label': …, 'icon': …, 'abschnitt': […]}  Überschrift, immer sichtbar
 
 `abschnitt` und `untermenu` dürfen einander enthalten; dieser Baustein ruft
-sich selbst auf. `tiefe` bricht bei vier ab — nicht, weil vier eine gute
+sich selbst auf. `tiefe` bricht bei sechs ab — nicht, weil sechs eine gute
 Zahl wäre, sondern weil ein Zyklus in den Daten sonst den Web-Dienst mit
 einem RecursionError abräumt. Eine Navigation ist Beiwerk und darf die
 Seite nicht mitreißen.
@@ -40,7 +40,7 @@ DIE EINRÜCKUNG KOMMT AUS DEM STILBLATT, nicht aus `style="padding-left:
 76px"` wie früher. Sechsundsiebzig Pixel an 32 Verweisen sind 32 Stellen,
 die beim nächsten Layoutwechsel einzeln nachgezogen werden müssen.
 {% endcomment %}
-{% if tiefe|default:0 < 4 %}
+{% if tiefe|default:0 < 6 %}
 
 {% if it.abschnitt %}
 <li class="nav-abschnitt">

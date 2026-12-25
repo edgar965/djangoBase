@@ -86,6 +86,10 @@ Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
     {% endcomment %}
     <div class="collapse {% if aktiv == 'versions' or aktiv == 'logs' or aktiv == 'tests' or aktiv == 'jobs' or aktiv == 'review' or aktiv == 'aktuell' or aktiv == 'ki_modelle' or aktiv == 'traffic' or aktiv == 'uebersetzung' or aktiv|slice:':6' == 'skills' or aktiv|slice:':4' == 'help' or aktiv|slice:':5' == 'hilfe' or aktiv == 'klassenmodell' or aktiv == 'cache' or active_section == 'help' %}show{% endif %}" id="hilfeMenu">
         <ul class="nav flex-column submenu">
+            {# Einträge aus `hilfe_extra` mit "vorn": True stehen vor den Seiten von djangoBase (21.12.2026). #}
+            {% for it in djangobase.hilfe_extra %}{% if it.vorn %}
+            {% include "djangobase/_nav_eintrag.html" with it=it tiefe=0 eingerueckt=0 %}
+            {% endif %}{% endfor %}
             <li><a class="nav-link {% if aktiv == 'versions' %}active{% endif %}" href="{% url 'djangobase:versionen' %}">
                 <i class="bi bi-clock-history"></i> Versionen
             </a></li>
@@ -147,9 +151,9 @@ Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
             `_nav_eintrag.html` ruft sich selbst auf, damit die Schachtelung
             nicht an der Zahl der ausgeschriebenen Fälle endet.
             {% endcomment %}
-            {% for it in djangobase.hilfe_extra %}
+            {% for it in djangobase.hilfe_extra %}{% if not it.vorn %}
             {% include "djangobase/_nav_eintrag.html" with it=it tiefe=0 eingerueckt=0 %}
-            {% endfor %}
+            {% endif %}{% endfor %}
         </ul>
     </div>
 </li>

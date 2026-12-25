@@ -32,7 +32,8 @@ jedem Commit `ruff check .` und `ruff format --check .`.
 - Der Autoreloader beobachtet nur `.py`; geänderte Statik braucht beim Nutzer einen Neustart.
 - `markActive` der Sidebar vergleicht nur den Pfad — Einträge, die sich nur in `?query` oder `#fragment` unterscheiden,
   kollidieren. Zeigen zwei Einträge auf dieselbe Adresse, markiert es den zuletzt angeklickten (`sessionStorage`),
-  sonst den ersten (14.12.2026). `sidebar.js` lädt über `djangobase.sidebar_adresse` mit Fassung im Pfad.
+  sonst den ersten (14.12.2026). `sidebar.js` und `sidebar_resizer.js` laden über `djangobase.sidebar_adresse` bzw.
+  `sidebar_resizer_adresse` mit Fassung im Pfad.
 
 ## Einbinden
 1. `pip install -e A:\shared\djangoBase`; `INSTALLED_APPS += ['djangobase']`; Kontextprozessor

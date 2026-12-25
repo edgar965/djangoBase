@@ -191,11 +191,16 @@ class Fassungsstatik:
         basis = getattr(settings, "BASE_DIR", None)
         if not basis:
             return []
-        basis = os.path.abspath(str(basis))
+        # normcase: Unter Windows kann dasselbe Laufwerk als ``a:`` und ``A:``
+        # ankommen; ohne Angleichen fiele die Statik aller eigenen Apps aus der
+        # Fassung. Am 25.12.2026 aus ``a:\consequenter\server`` nicht nachgestellt
+        # (beide Pfade kamen groß an); das Angleichen schadet nicht.
+        basis = os.path.normcase(os.path.abspath(str(basis)))
         gefunden = []
         for konfig in apps.get_app_configs():
             ort = os.path.abspath(str(konfig.path))
-            if ort == basis or not ort.startswith(basis + os.sep):
+            vergleich = os.path.normcase(ort)
+            if vergleich == basis or not vergleich.startswith(basis + os.sep):
                 continue
             teile = ort.replace("\\", "/").split("/")
             if any(fremd in teile for fremd in cls.FREMD):
