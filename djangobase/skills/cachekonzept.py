@@ -65,7 +65,7 @@ class Cachekonzept(BefundWerkzeug):
             vorlagen,
             skripte,
         )
-        return Befundsatz(self.titel, kopf, befunde)
+        return Befundsatz(self.titel, [kopf], befunde)  # Befundsatz erwartet Zeilen, kein Text
 
     @staticmethod
     def _text(pfad):

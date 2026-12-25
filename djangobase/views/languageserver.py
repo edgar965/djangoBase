@@ -33,6 +33,7 @@ from ..skills.werkzeug import Werkzeug
 from ..umbau import (
     ablage,
     ausschlussliste as ausschlussliste_modul,
+    globalbestand as globalbestand_modul,
     languageserver as languageserver_modul,
     ls_befunde as ls_befunde_modul,
     ls_konfig as ls_konfig_modul,
@@ -216,22 +217,31 @@ class LsSpeicher(Speicher):
         ablage.schreiben(cls.bereich, voll, ergebnis)
 
 
-# ── Aeste (einmal je Prozess gezählt) ────────────────────────────────────
-_AESTE = {}
+# ── Aeste (gezählt, dann auf Platte abgelegt) ────────────────────────────
+class AesteSpeicher(Speicher):
+    """Die Hauptäste der Projektwurzel, abgelegt wie ``Quellenspeicher`` auf Hilfe → Klassenmodell.
+
+    Gemessen 25.12.2026 in consequenter (Edgar: „Die Wartezeit sollte deutlich unter einer Sekunde sein."):
+    Vorher lagen sie 10 min im Arbeitsspeicher, und der erste Aufruf je Prozess zählte die Klassen aller
+    15.143 ``.py`` unter der Wurzel: über 20 s (Zeitgrenze des Prüfers), 154 s im Profil
+    (consequenter ``_wegwerf/ladezeiten/profil_ls_kalt.txt``). Der Server startet nach jeder Änderung neu.
+    Neu gezählt wird, wenn sich ``globalbestand.py`` ändert oder jemand „neu rechnen" drückt.
+    """
+
+    bereich = "languageserver_aeste"
+    quellen = (globalbestand_modul,)
+
+    @staticmethod
+    def bauen(wurzel):
+        return hauptaeste(str(wurzel))
 
 
 def aeste():
-    w = str(wurzel())
-    eintrag = _AESTE.get(w)
-    if eintrag is None or time.time() - eintrag[0] > 600:
-        try:
-            gefunden = hauptaeste(w)
-        except Exception:  # noqa: BLE001
-            logger.exception("Hauptäste nicht zählbar")
-            gefunden = []
-        _AESTE[w] = (time.time(), gefunden)
-        eintrag = _AESTE[w]
-    return eintrag[1]
+    try:
+        return AesteSpeicher.holen(str(wurzel()))[0]
+    except Exception:  # noqa: BLE001
+        logger.exception("Hauptäste nicht zählbar")
+        return []
 
 
 # ── Ansicht ─────────────────────────────────────────────────────────────
@@ -261,6 +271,7 @@ class LanguageServerView(ZugriffMixin, View):
         key = schluessel(konfig)
         if neu:
             LsSpeicher.leeren()
+            AesteSpeicher.leeren()
         gestartet = LAUF.starten(server, lambda erg: LsSpeicher.ablegen(key, erg))
         antwort = {"gestartet": gestartet, "zustand": LAUF.zustand()}
         if request.headers.get("x-requested-with") == "fetch":

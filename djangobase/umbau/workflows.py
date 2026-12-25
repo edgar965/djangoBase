@@ -240,4 +240,10 @@ class Workflowspeicher(Speicher):
 
     @staticmethod
     def bauen(wurzel):
-        return Workflowliste(wurzel).lesen()
+        liste = Workflowliste(wurzel).lesen()
+        # Das Rückwärtsverzeichnis „wer ruft das?" gleich mit ablegen: Hilfe → Ablauf braucht es für jedes
+        # Bild und baute es in jedem neuen Prozess. Gemessen 25.12.2026 in consequenter: bauen 0,45 s, Laden
+        # des Pickles 0,469 → 0,507 s, 4,6 MB beide (consequenter _wegwerf/ladezeiten/rufer_pickle.py).
+        if getattr(liste, "verzeichnis", None) is not None:
+            liste.verzeichnis.rufer("")
+        return liste

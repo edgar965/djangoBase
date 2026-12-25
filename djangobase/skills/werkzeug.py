@@ -398,9 +398,15 @@ class Werkzeug:
         wurzel = self.wurzel()
         raus = self.ausgeschlossen()
         git = self.gitfilter()
+        # Dateisuche statt rglob (25.12.2026): dieselbe Menge, ohne ausgeschlossene Ordner zu betreten.
+        # Gemessen, nicht wieder vorschlagen: consequenter *.html rglob 6,23 s, Dateisuche 0,12 s,
+        # 182 = 182 Pfade; sieben Muster alle gleich (consequenter
+        # _wegwerf/ladezeiten/dateisuche_vergleich.py).
+        from .dateisuche import Dateisuche
+
         return [
             p
-            for p in sorted(Path(unter or wurzel).rglob(muster))
+            for p in Dateisuche(raus, git).finden(Path(unter or wurzel), muster)
             if not Pfadteile.trifft(p, wurzel, raus) and git.erlaubt(p)
         ]
 

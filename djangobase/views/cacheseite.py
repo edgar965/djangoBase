@@ -34,7 +34,7 @@ class CacheView(ZugriffMixin, View):
 
         try:
             satz = Werkzeug().pruefen()
-            befunde, kopf, fehler = satz.befunde, satz.kopf, ""
+            befunde, kopf, fehler = satz.befunde, " ".join(satz.kopf), ""
         except Exception as ausnahme:  # die Seite muss stehen, auch wenn der Lauf hinfaellt
             befunde, kopf, fehler = [], "", "%s: %s" % (type(ausnahme).__name__, ausnahme)
         return render(

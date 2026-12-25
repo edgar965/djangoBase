@@ -199,7 +199,10 @@ class Aktivitaetsbild:
             balken = Teil("balken", "", achse, y, 120, 10)
             self.teile.append(balken)
             self._kante(ende_links.x, ende_links.unten, balken.links, balken.y + 5, "")
-            self._pfeil(nach, balken)
+            # Endet der Nein-Weg mit einem Ausgang, ist ``nach`` None: kein Pfeil von dort (25.12.2026,
+            # consequenter: AttributeError 'NoneType' … 'x', Hilfe → Ablauf mit Fehler 500).
+            if nach is not None:
+                self._pfeil(nach, balken)
             return balken.unten + LUFT, balken
         if not k.nein:
             self._marke_setzen(raute, self._marke(k, False))

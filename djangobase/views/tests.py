@@ -35,6 +35,7 @@ from ..conf import conf
 from ..mixins import ZugriffMixin
 from ..testbefehle import Testbefehle
 from ..testhistorie import Testhistorie
+from ..testidablage import Testidablage
 from ..testkarten import Karten
 from ..testkategorien import Kategorien
 from ..testlauf import Testlauf
@@ -117,7 +118,8 @@ class TestsView(ZugriffMixin, View):
         schluessel = "djangobase:testids:%s" % label
         ids = cache.get(schluessel)
         if ids is None:
-            ids = _discover_ids(label)
+            # Auch auf Platte, solange sich unter dem Label nichts ändert (Kopf von ``testidablage.py``).
+            ids = Testidablage.holen(label, _discover_ids)
             cache.set(schluessel, ids, cls.DISCOVER_FRIST)
         return ids
 
