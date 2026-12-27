@@ -302,7 +302,15 @@ def schlucken(fall):
         for d in self.dateien():
             if d.baum is None:
                 continue
-            weich = any(t in "/" + d.name for t in self.AUSGABE_ERLAUBT) or self._ist_skript(d.baum)
+            # Wie bei JS (Frontendquellen.ausgabe_gewollt): ``dauerhaft gewollt`` im Dateikopf nimmt die
+            # Datei aus. Ohne das meldete consequenter 7 Fehlalarme in einer Anzeige für die Kommandozeile,
+            # deren Ausgabe das Ergebnis ist (26.12.2026).
+            kopf = "\n".join(d.text.split("\n")[: Frontendquellen.KOPFZEILEN])
+            weich = (
+                any(t in "/" + d.name for t in self.AUSGABE_ERLAUBT)
+                or self._ist_skript(d.baum)
+                or "dauerhaft gewollt" in kopf
+            )
             hat_logger = bool(self.LOGGER_RUF.search(d.text))
             for k in d.knoten(ast.ExceptHandler):
                 aus += self._ausnahme(d, k)

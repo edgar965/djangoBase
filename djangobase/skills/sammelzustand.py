@@ -64,7 +64,10 @@ echten Befunde (``~/.claude/rules/analysewerkzeuge.md``). Draussen bleiben:
   EINE Sperre — das ist kein geteilter Zustand, das ist der Dienst.
 * **Zaehler mit Vermerk** ``# geteilt gewollt: <Grund>``. Eine Gesamtzahl fuer
   die Startseite IST gewollt; sie soll nur dastehen, weil jemand sie wollte, und
-  nicht, weil niemand nachgedacht hat.
+  nicht, weil niemand nachgedacht hat. Der Vermerk steht an der Zeile oder EINMAL
+  an der Zuweisung in ``__init__``; dann gilt er für jeden Zugriff auf das Feld
+  (ein Regelwerk ohne eigenen Zustand wird an vielen Stellen gerufen; consequenter
+  26.12.2026: sechs Vermerke für drei Felder, bevor der Feldvermerk galt).
 * Das Verzeichnis je Entitaet selbst — es ist die Loesung, nicht das Problem.
 * **Sammel-Behaelter** (``self.treffer.append(...)``) und **Kennungsfolgen**
   (``self.next_id += 1``). Beides ist absichtlich gemeinsam: das eine ist das
@@ -358,13 +361,14 @@ class Sammelzustand(BefundWerkzeug):
             return None
 
         objekte = self._unterobjekte(methoden)
+        am_feld = self._am_feld_vermerkt(methoden, zeilen)
         funde = []
         for methode in methoden:
             if methode.name == "__init__":
                 continue
             hier = self._je_entitaet([methode])[0] & verzeichnisse
             for name, zeile, art in self._flach(methode, verzeichnisse, objekte):
-                if self._vermerkt(zeilen, zeile):
+                if name in am_feld or self._vermerkt(zeilen, zeile):
                     continue
                 funde.append(
                     Sammelfund(kurz, knoten.name, name, zeile, art, methode.name, bool(hier), schluessel)
@@ -576,6 +580,23 @@ class Sammelzustand(BefundWerkzeug):
         if pfad.name.startswith("test_") or pfad.name.endswith("_test.py"):
             return True
         return any(teil in self.TESTS_AUS for teil in pfad.parts)
+
+    def _am_feld_vermerkt(self, methoden, zeilen):
+        """Felder, deren Zuweisung in ``__init__`` den Vermerk trägt: er gilt für jeden Zugriff."""
+        felder = set()
+        for init in (m for m in methoden if m.name == "__init__"):
+            for k in ast.walk(init):
+                if isinstance(k, ast.Assign):
+                    ziele = k.targets
+                elif isinstance(k, ast.AnnAssign):
+                    ziele = [k.target]
+                else:
+                    continue
+                for ziel in ziele:
+                    name = self._selbstfeld(ziel)
+                    if name and self._vermerkt(zeilen, k.lineno):
+                        felder.add(name)
+        return felder
 
     def _vermerkt(self, zeilen, zeile):
         """Steht ``# geteilt gewollt`` an der Zeile oder darueber?"""

@@ -155,7 +155,9 @@ def je_datei(pfade):
                     }
                 )
             elif isinstance(k, ast.AugAssign) and isinstance(k.op, ast.Add):
-                if isinstance(k.value, (ast.List, ast.JoinedStr)) or (
+                # Nur Text kopiert: ``liste += [...]`` hängt an Ort und Stelle an (list.__iadd__).
+                # Gemeldet waren in consequenter vier Fehlalarme von vier (26.12.2026).
+                if isinstance(k.value, ast.JoinedStr) or (
                     isinstance(k.value, ast.Constant) and isinstance(k.value.value, str)
                 ):
                     aus.append(
