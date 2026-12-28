@@ -70,7 +70,7 @@ class Proben(Werkzeug):
     titel = "Proben und Gegenproben"
     zweck = (
         "Sammelt die Prüfskripte des Projekts (Seitenproben, "
-        "Gegenproben, Sabotagelaeufe) und zeigt Zweck und Aufruf. "
+        "Gegenproben, Sabotageläufe) und zeigt Zweck und Aufruf. "
         "Meldet, welche davon gar nicht rot werden kann."
     )
     befund = (

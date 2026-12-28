@@ -85,7 +85,7 @@ class LangsameAdresse(BefundWerkzeug):
     slug = "langsame-adresse"
     titel = "localhost als Verbindungsziel"
     zweck = (
-        "Findet `http://localhost:…` im Code. Unter Windows loest das "
+        "Findet `http://localhost:…` im Code. Unter Windows löst das "
         "zuerst auf `::1` auf; lauscht der Dienst nur auf IPv4, kostet "
         "jede Verbindung rund zwei Sekunden."
     )

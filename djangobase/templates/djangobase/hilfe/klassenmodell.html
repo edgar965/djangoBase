@@ -2,8 +2,8 @@
 {% load zahlen %}
 {% load l10n %}
 
-{% block title_extra %} · Werkzeug Klassenmodell{% endblock %}
-{% block topbar_title %}<i class="bi bi-diagram-3"></i> Hilfe · Werkzeug Klassenmodell{% endblock %}
+{% block title_extra %} · {{ titel }}{% endblock %}
+{% block topbar_title %}<i class="bi bi-diagram-3"></i> Hilfe · {{ titel }}{% endblock %}
 
 {% comment %}
 Das Objektmodell des Projekts als Bild (24.08.2026, auf Ansage).
@@ -35,6 +35,10 @@ das JS, nicht dieses Blatt.
    Millimeter Luft. Dieselben Werte wie die Review-Seite (`.rv-page`,
    `.rv-card`), damit die Hilfe-Seiten gleich aussehen. */
 .km-seite { padding: 1.25rem 1.5rem 4rem; max-width: 1600px; }
+/* Ein Bild braucht die ganze Breite (28.12.2026). */
+.km-seite.km-breit { max-width: none; }
+.km-zeichen { font-size: 0.82rem; opacity: 0.85; margin: 0; }
+.km-zeichen span { white-space: nowrap; margin-right: 1.2rem; }
 .km-abschnitt { background: var(--dbt-flaeche, #142136); border: 1px solid var(--dbt-rand, #1e3a5f);
                 border-radius: 10px; padding: 16px 20px;
                 margin-bottom: 18px; }
@@ -230,7 +234,7 @@ body.km-wartet, body.km-wartet .km-loeschen, body.km-wartet .km-waehlen {
 .km-bereich summary:hover { color: var(--km-strich, var(--dbt-text-2, #7aa2c8)); }
 .km-namen { display: flex; flex-wrap: wrap; gap: 0.25rem;
             padding: 0.4rem 0 0.2rem; }
-.km-klasse[data-km-gewaehlt] { border-color: var(--dbt-knopf, #1f6feb); color: var(--dbt-akzent-text, #9ecbff); }
+.km-klasse[data-km-gewaehlt], .km-ast[data-km-gewaehlt] { border-color: var(--dbt-knopf, #1f6feb); color: var(--dbt-akzent-text, #9ecbff); }
 .km-bereich[hidden], .km-klasse[hidden], .km-rolle[hidden] { display: none; }
 .km-rolle { border-top: 1px solid var(--dbt-rand, #2b3540); padding: 0.4rem 0; }
 .km-rolle > summary { cursor: pointer; font-size: 0.95rem; padding: 0.2rem 0;
@@ -240,7 +244,7 @@ body.km-wartet, body.km-wartet .km-loeschen, body.km-wartet .km-waehlen {
                  font-variant-numeric: tabular-nums; }
 .km-rolle .km-bereich { margin-left: 1.1rem; border-top: 1px solid var(--dbt-rand, #1c232b); }
 /* Steckbrief-Fenster */
-.km-popup { position: fixed; z-index: 60; max-width: 30rem; max-height: 70vh;
+.km-popup { position: fixed; z-index: 60; max-width: min(62rem, 92vw); max-height: 70vh;
     overflow: auto; background: var(--dbt-flaeche, #1b2129); color: var(--dbt-text, #e6edf3);
     border: 1px solid #7aa2c8; border-radius: 6px; padding: 0.8rem 1rem;
     box-shadow: 0 8px 26px rgba(var(--dbt-tief-rgb, 0, 0, 0), 0.55); font-size: 0.84rem; }
@@ -254,11 +258,17 @@ body.km-wartet, body.km-wartet .km-loeschen, body.km-wartet .km-waehlen {
 .km-popup-zu { position: absolute; top: 0.4rem; right: 0.6rem;
     background: none; border: 0; color: var(--dbt-text-2, #8b98a5); font-size: 1.1rem;
     cursor: pointer; line-height: 1; }
+.km-mitglied { font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace; font-size: 0.8rem; }
+a.km-ast { text-decoration: none; }
 .km-kasten { cursor: pointer; }
+.km-objekt { cursor: default; }
 .km-kasten:hover rect { stroke-width: 2; }
+.km-wert { cursor: pointer; }
+.km-wert:hover { fill: var(--dbt-akzent-text, #9ecbff); text-decoration: underline; }
+.km-popup dl dl { margin: 0 0 0.5rem; }
 </style>
 
-<div class="km-seite">
+<div class="km-seite{% if nur_bild %} km-breit{% endif %}">
 
 {% comment %}
 Je Reiter der Satz, der dort gilt. Vorher stand überall die Erklärung des
@@ -279,6 +289,7 @@ mit dessen Höhe: y=183 auf „Statistik", y=437 auf „Code Qualität", wo die
 Werkzeugtabelle darübersteht. Navigation gehört an dieselbe Stelle, egal
 was darunter kommt.
 {% endcomment %}
+{% if reiter_liste %}
 <div class="km-reiter">
     {% for r in reiter_liste %}
     <button type="button" class="km-reiter-knopf {% if reiter == r.key %}active{% endif %}"
@@ -286,15 +297,26 @@ was darunter kommt.
         <i class="bi {{ r.icon }}"></i> {{ r.label }}</button>
     {% endfor %}
 </div>
+{% endif %}
 
 <div class="km-abschnitt">
+{% if reiter == 'baum' %}
+<p class="km-zeichen">
+    <span>── hohles Dreieck: <b>erbt von</b></span>
+    <span>── Raute: <b>hält</b>, mit Feldname und Anzahl</span>
+    <span>- - Pfeil: <b>gibt zurück</b></span>
+    <span><b>+</b> öffentlich, <b>-</b> intern</span>
+    <span><u>unterstrichen</u>: gehört der Klasse</span>
+    <span><i>kursiv</i>: abstrakt</span>
+    <span><b>/</b>name: berechnet</span>
+</p>
+{% endif %}
+{% if not nur_bild %}
 <p class="km-hinweis">
     {% if reiter == 'baum' %}
-    Liest jede <code>.py</code> des Projekts und zeichnet, <b>wer wen hält</b>
-    (durchgezogen, mit Feldname und Vielfachheit) und <b>wer von wem erbt</b>
-    (gestrichelt, mit Dreieck). Gezeigt wird die Nachbarschaft einer Klasse —
-    ein Bild mit tausend Kästen liest niemand. Ohne Angabe beginnt es beim
-    dicksten Ast.
+    Liest jede <code>.py</code> des Projekts und zeichnet die Nachbarschaft
+    einer Klasse — ein Bild mit tausend Kästen liest niemand. Ohne Angabe
+    beginnt es beim dicksten Ast.
     {% elif reiter == 'funktionen' %}
     Jede Funktion, die <b>auf Modulebene</b> steht und damit an keiner Klasse
     hängt. Drei mit demselben Namensanfang sind fast immer eine Klasse, die
@@ -328,6 +350,7 @@ was darunter kommt.
     statt eines Baums.
     {% endif %}
 </p>
+{% endif %}
 
 {% if reiter == 'qualitaet' %}
 {% comment %}
@@ -418,7 +441,7 @@ sagt, was der Lauf überhaupt beantworten kann, bevor man ihn startet.
     {% endcomment %}
     {% if reiter == 'baum' %}
     <div class="km-feld">
-        <label for="km-start">Startklasse (leer = dickster Ast)</label>
+        <label for="km-start">Startklasse{% if not nur_bild %} (leer = dickster Ast){% endif %}</label>
         <input type="text" id="km-start" name="start" value="{{ gewaehlt|default:'' }}"
                placeholder="z. B. PersonDetector" size="26">
     </div>
@@ -435,6 +458,7 @@ sagt, was der Lauf überhaupt beantworten kann, bevor man ihn startet.
     `config (6)` lasen sich wie Inhalt und enthielten null Klassen — sie
     stehen jetzt gar nicht mehr in der Liste.
     {% endcomment %}
+    {% if not nur_bild %}
     <div class="km-feld">
         <label for="km-bereich">Quelle — was eingelesen wird</label>
         <select id="km-bereich" name="bereich">
@@ -445,6 +469,7 @@ sagt, was der Lauf überhaupt beantworten kann, bevor man ihn startet.
             {% endfor %}
         </select>
     </div>
+    {% endif %}
     {% if reiter == 'baum' %}
     <div class="km-feld">
         <label for="km-tiefe">Schritte</label>
@@ -497,6 +522,15 @@ sagt, was der Lauf überhaupt beantworten kann, bevor man ihn startet.
         <i class="bi bi-arrow-clockwise"></i> Neu einlesen</button>
 </form>
 
+{% if startknoepfe %}
+<div class="km-aeste">
+    {% for k in startknoepfe %}
+    <a class="km-ast" href="?start={{ k.name|urlencode }}"
+       {% if k.aktiv %}data-km-gewaehlt="1"{% endif %}>{{ k.titel }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
 {% if leer %}
 <div class="km-leer">
     Zu <code>{{ gewaehlt }}</code> gibt es keine Klasse in diesem Bereich.
@@ -529,7 +563,8 @@ sagt, was der Lauf überhaupt beantworten kann, bevor man ihn startet.
     Zeile das letzte Ergebnis, und nichts sagte das.
     {% endcomment %}
     <span><b>{{ bereich|default:"ganzes Projekt" }}</b>:
-        <b>{{ kennzahlen.klassen|de }}</b> Klassen</span>
+        <b>{{ kennzahlen.klassen|de }}</b> Klassen{% if kennzahlen.gleichnamige %},
+        dazu <b>{{ kennzahlen.gleichnamige|de }}</b> mit gleichem Namen{% endif %}</span>
     <span>davon gehalten: <b>{{ kennzahlen.im_baum|de }}</b></span>
     <span>Oberklassen: <b>{{ kennzahlen.oberklassen|de }}</b></span>
     <span>Beziehungen: <b>{{ kennzahlen.beziehungen|de }}</b></span>
@@ -1129,6 +1164,7 @@ Tastendruck erst recht nicht.
 {% endif %}
 
 {{ steckbriefe_json|json_script:"km-steckbriefe" }}
+{% if werte_json %}{{ werte_json|json_script:"km-werte" }}{% endif %}
 
 <script type="module">
     // TABELLENBEDIENUNG AUS djangoBase (02.09.2026)
@@ -1411,6 +1447,9 @@ Tastendruck erst recht nicht.
     // Verweise, und ein Klick springt zu dieser Klasse weiter.
     const steckbriefe = JSON.parse(
         document.getElementById('km-steckbriefe')?.textContent || '{}');
+    // Einträge der Objekte im Bild, die selbst Objekte sind (28.12.2026).
+    const werte = JSON.parse(
+        document.getElementById('km-werte')?.textContent || '{}');
 
     function liste(eintraege, bauen) {
         if (!eintraege || !eintraege.length) return '<i>—</i>';
@@ -1425,6 +1464,13 @@ Tastendruck erst recht nicht.
     // `basen`), Funktionen Aufrufe (`nutzt`). Wer beides in zwei Fenster
     // trennt, hat zwei Stellen zu pflegen und der Nutzer zwei Sorten
     // Aussehen für dieselbe Frage.
+    /** Werte aus dem Quelltext können `<` und `&` enthalten. */
+    const sicher = (text) => String(text).replace(
+        /[&<>"']/g, (z) => `&#${z.charCodeAt(0)};`);
+
+    const mitglieder = (zeilen) => (zeilen || []).map(
+        (z) => `<div class="km-mitglied">${sicher(z)}</div>`).join('');
+
     function zeile(etikett, inhalt) {
         return inhalt ? `<dt>${etikett}</dt><dd>${inhalt}</dd>` : '';
     }
@@ -1450,23 +1496,42 @@ Tastendruck erst recht nicht.
             <dl>
               <dt>genutzt von</dt><dd>${nutzer(s)}</dd>
               ${zeile('nutzt', (s.nutzt || []).map(zuKlasse).join(', '))}
-              ${zeile('hält', (s.hält || []).map((h) =>
+              ${zeile('hält', (s.haelt || []).map((h) =>
                   `<span class="km-js">${h.feld} =</span> ${zuKlasse(h.klasse)}`
                   + (h.viel === '1' ? ''
                      : ` <span class="km-js">(${h.viel})</span>`)).join(', '))}
               ${zeile('erbt von', (s.basen || []).map(zuKlasse).join(', ')
                   + ((s.fremde_basen || []).length
-                     ? ' <span class="km-js">' + s.fremde_basen.join(', ')
+                     ? ' <span class="km-js">' + sicher(s.fremde_basen.join(', '))
                        + ' (fremd)</span>' : ''))}
               ${zeile('beerbt von', (s.beerbt_von || []).map(zuKlasse).join(', '))}
-              ${zeile('Felder', (s.felder || []).join('<br>'))}
-              ${zeile('Methoden', (s.methoden || []).length
-                  ? s.methoden.join(', ')
-                    + ` <span class="km-js">(${s.methodenzahl} gesamt)</span>`
-                  : '')}
+              ${zeile('Attribute', mitglieder(s.attribute))}
+              ${zeile('Operationen', mitglieder(s.operationen))}
             </dl>
             <button type="button" class="km-ast" data-km-zeichnen="${s.name}"
                     style="margin-top:0.6rem">Im Bild zeigen</button>`;
+        return el;
+    }
+
+    /** Ein Attribut; ein Teil, der selbst Attribute hat, steht eingerückt darunter. */
+    function attribut(a) {
+        const inhalt = a.teile
+            ? a.teile.map((t) => (t.name ? `<b>${sicher(t.name)}</b>` : '')
+                + `<dl>${t.zeilen.map(attribut).join('')}</dl>`).join('')
+            : sicher(a.wert);
+        return `<dt class="km-mitglied">${sicher(a.name)}</dt>`
+            + `<dd class="km-mitglied">${inhalt}</dd>`;
+    }
+
+    function wertBauen(w) {
+        const el = document.createElement('div');
+        el.className = 'km-popup';
+        el.innerHTML = `
+            <button type="button" class="km-popup-zu" title="Schließen"
+                    data-km-schließen>&times;</button>
+            <h4 class="km-mitglied">${sicher(w.text)}</h4>
+            ${w.klasse ? `<div>Objekt der Klasse ${zuKlasse(w.klasse)}</div>` : ''}
+            <dl>${w.attribute.map(attribut).join('')}</dl>`;
         return el;
     }
 
@@ -1474,10 +1539,12 @@ Tastendruck erst recht nicht.
     function schließen() { offen?.remove(); offen = null; }
 
     function zeigen(name, x, y) {
-        const s = steckbriefe[name];
-        if (!s) return;
+        if (steckbriefe[name]) oeffnen(fensterBauen(steckbriefe[name]), x, y);
+    }
+
+    function oeffnen(fenster, x, y) {
         schließen();
-        offen = fensterBauen(s);
+        offen = fenster;
         document.body.appendChild(offen);
         // Innerhalb des Fensters bleiben — sonst steht das Fenster halb
         // außerhalb, wenn die Kachel am rechten Rand liegt.
@@ -1496,7 +1563,9 @@ Tastendruck erst recht nicht.
                 form.submit();
             });
         offen.querySelectorAll('[data-km-zu]').forEach((a) => {
-            a.addEventListener('click', () => {
+            a.addEventListener('click', (ev) => {
+                // Sonst schließt derselbe Klick unten am document das neue Fenster.
+                ev.stopPropagation();
                 // Ein Verweis auf eine Klasse, die gerade nicht gezeichnet
                 // ist, hat keinen Steckbrief — dann neu zeichnen.
                 const ziel = a.dataset.kmZu;
@@ -1525,17 +1594,29 @@ Tastendruck erst recht nicht.
         } else {
             teile.push('genutzt von: niemandem');
         }
-        if ((s.hält || []).length) {
-            teile.push('hält: ' + s.hält.map((h) => h.klasse)
+        if ((s.haelt || []).length) {
+            teile.push('hält: ' + s.haelt.map((h) => h.klasse)
                 .slice(0, 5).join(', '));
         }
         if ((s.basen || []).length || (s.fremde_basen || []).length) {
             teile.push('erbt von: '
                 + [...(s.basen || []), ...(s.fremde_basen || [])].join(', '));
         }
-        teile.push(`${s.methodenzahl || 0} Methoden`);
+        if (s.attribute) {
+            teile.push(`${s.attribute.length} Attribute, `
+                + `${s.operationen.length} Operationen`);
+        }
         return teile.join('\n');
     }
+
+    document.querySelectorAll('[data-km-wert]').forEach((t) => {
+        t.addEventListener('click', (ev) => {
+            const w = werte[t.dataset.kmWert];
+            if (!w) return;
+            ev.stopPropagation();       // sonst öffnet der Kasten seinen Steckbrief
+            oeffnen(wertBauen(w), ev.clientX, ev.clientY);
+        });
+    });
 
     document.querySelectorAll('[data-km-klasse]').forEach((g) => {
         g.addEventListener('click', (ev) => {
@@ -1557,6 +1638,16 @@ Tastendruck erst recht nicht.
             }
         });
     });
+    // Über der Startklasse stehen ihre Oberklassen, oft einen ganzen
+    // Bildschirm hoch: Das Bild öffnet dort, wonach gefragt wurde.
+    const anfang = document.querySelector('.km-bild .km-start');
+    if (anfang) {
+        const rahmen = anfang.closest('.km-rahmen');
+        const wo = anfang.getBoundingClientRect();
+        const aussen = rahmen.getBoundingClientRect();
+        rahmen.scrollTo(wo.left - aussen.left - 24, wo.top - aussen.top - 24);
+    }
+
     document.addEventListener('click', (ev) => {
         if (offen && !offen.contains(ev.target)) schließen();
     });

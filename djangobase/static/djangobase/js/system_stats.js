@@ -227,12 +227,21 @@ export class SystemStatsLeiste {
     });
   }
 
+  /** Die Zahl wird nur breiter, nie wieder schmaler. Sonst wechselt die Leiste bei „9 %“ → „10 %“ zwischen
+   *  einer und zwei Zeilen, und die ganze Seite darunter springt (Edgar 28.12.2026: „Das UI springt ständig
+   *  hin und her.“; gemessen in consequenter bei 1.400 px Platz: Brett 29 px hoch und nach 2 s zurück). */
+  static _breiteHalten(num) {
+    const breite = num.getBoundingClientRect().width;
+    if (breite > (parseFloat(num.style.minWidth) || 0)) num.style.minWidth = breite + 'px';
+  }
+
   static _setzen(key, pct, text, tip) {
     const pill = this._ziel && this._ziel.querySelector(`.ss-pill[data-k="${key}"]`);
     if (!pill) return;
     const num = pill.querySelector('.ss-num'), fill = pill.querySelector('.ss-fill');
     pill.style.opacity = '';                      // nach einem Ausfall wieder normal
     num.textContent = text;
+    this._breiteHalten(num);
     // Zeitstempel IMMER in den Tooltip: so ist an jeder Zahl ablesbar, wie alt sie
     // ist - und ob die Leiste überhaupt noch nachlädt.
     if (tip) pill.title = tip + (this._zeitTip ? `\nStand ${this._zeitTip}` : '')
@@ -268,6 +277,7 @@ export class SystemStatsLeiste {
       pill.style.opacity = '';
       // Lesen ↓, Schreiben ↑ (MB/s) — Einheit im Tooltip.
       num.textContent = `${this._mbit(dk.read_mbps)}↓ ${this._mbit(dk.write_mbps)}↑`;
+      this._breiteHalten(num);
       pill.title = `${label} – Lesen ${dk.read_mbps} MB/s, `
         + `Schreiben ${dk.write_mbps} MB/s (physische Platte)`
         + (this._zeitTip ? `\nStand ${this._zeitTip}` : '');

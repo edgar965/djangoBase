@@ -12,6 +12,7 @@ ist aktiv. Bootstrap (Collapse) + Bootstrap-Icons werden vorausgesetzt.
 Sichtbarkeit pro Gruppe über settings.DJANGOBASE:
   "einstellungen_menu": True|False   (Default True)
   "hilfe_menu":         True|False   (Default True)
+  "hilfe_djangobase_seiten": True|False (Default True; aus: unter Hilfe nur `hilfe_extra`)
 
 Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
 {% endcomment %}
@@ -23,7 +24,7 @@ Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
     </a>
     <div class="collapse {% if 'einstellungen' in aktiv %}show{% endif %}" id="einstellungenMenu">
         <ul class="nav flex-column submenu">
-            <li><a class="nav-link {% if aktiv == 'einstellungen' %}active{% endif %}" href="{% url 'djangobase:einstellungen' %}">
+            <li><a class="nav-link {% if aktiv == 'einstellungen' %}active{% endif %}" href="{% url 'djangobase:einstellungen_djangobase' %}">
                 <i class="bi bi-gear"></i> djangoBase
             </a></li>
             <li><a class="nav-link {% if aktiv == 'einstellungen_website' %}active{% endif %}" href="{% url 'djangobase:einstellungen_website' %}">
@@ -57,7 +58,7 @@ Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
     </div>
 </li>
 {% endif %}
-{% if djangobase.hilfe_menu %}
+{% if djangobase.hilfe_menu and not djangobase.hilfe_djangobase_aus or djangobase.hilfe_menu and djangobase.hilfe_extra %}
 <li class="nav-item">
     <a class="nav-link menu-toggle" data-bs-toggle="collapse" href="#hilfeMenu">
         <i class="bi bi-question-circle"></i> Hilfe
@@ -90,6 +91,7 @@ Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
             {% for it in djangobase.hilfe_extra %}{% if it.vorn %}
             {% include "djangobase/_nav_eintrag.html" with it=it tiefe=0 eingerueckt=0 %}
             {% endif %}{% endfor %}
+            {% if not djangobase.hilfe_djangobase_aus %}{# Checkbox „hilfe_djangobase_seiten“ #}
             <li><a class="nav-link {% if aktiv == 'versions' %}active{% endif %}" href="{% url 'djangobase:versionen' %}">
                 <i class="bi bi-clock-history"></i> Versionen
             </a></li>
@@ -131,6 +133,7 @@ Die <li>-Einträge werden in ein vorhandenes <ul class="nav"> eingehängt.
             mehrzeilig stand der Kommentar sichtbar in der Sidebar.
             {% endcomment %}
             {% include "djangobase/_nav_skills.html" %}
+            {% endif %}
             {% comment %}
             Die Hilfeseiten des PROJEKTS — Gegenstück zu
             `einstellungen_extra` (24.08.2026). Ohne sie musste ein Projekt

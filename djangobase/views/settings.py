@@ -55,6 +55,8 @@ def _felder_werte(c, gruppe):
     felder = []
     for key, typ, label in GRUPPEN[gruppe]["felder"]:
         wert = c["farben"].get(key, "") if key in FARB_KEYS else c.get(key, "")
+        if wert is None:  # sonst steht „None“ im Feld und wird so gespeichert
+            wert = ""
         if typ == "csv" and isinstance(wert, (list, tuple)):
             wert = ", ".join(str(x) for x in wert)
         # „zeilen": eine Angabe je Zeile (Textfeld ueber mehrere Zeilen). Fuer
@@ -122,6 +124,9 @@ def _base_template_pruefen(request, werte):
 class EinstellungenTabsView(ZugriffMixin, View):
     """Kombinierte Einstellungen: Profil-Combobox + alle Gruppen als Tabs."""
 
+    #: Karteireiter, der ohne ``#tab-…`` in der Adresse offen ist.
+    start = TAB_GRUPPEN[0]
+
     def get(self, request):
         c = conf()
         tabs = [
@@ -140,6 +145,7 @@ class EinstellungenTabsView(ZugriffMixin, View):
             {
                 "aktiv": "einstellungen",
                 "tabs": tabs,
+                "start": self.start,
                 "theme_modes": c["theme_modes"],
                 "layouts": _layout_optionen(),
                 "profile": store.profile_liste(),

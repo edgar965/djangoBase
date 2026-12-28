@@ -40,6 +40,9 @@ Klasse, die am meisten haelt — dort ist am meisten zu sehen.
 import ast
 from pathlib import Path
 
+from .klassenglieder import Gliederleser, kurzname, quelltext
+from .klassenumfeld import Klassenumfeld, Namensaufloesung
+
 #: Verzeichnisse, die nicht zum Modell gehoeren.
 #:
 #: EIN SICHERUNGSORDNER IST KEINE QUELLE (24.08.2026)
@@ -185,9 +188,11 @@ class Feld:
 class Beziehung:
     """Eine Linie zwischen zwei Kästen."""
 
-    #: Vererbung wird als Dreieckspfeil gezeichnet, Besitz als Linie.
+    #: Wie in UML: Vererbung mit hohlem Dreieck, Besitz mit Raute, „nutzt"
+    #: (eine Operation gibt die Klasse zurück) gestrichelt.
     ERBT = "erbt"
     HAELT = "haelt"
+    NUTZT = "nutzt"
 
     __slots__ = ("von", "nach", "art", "name", "vielfachheit")
 
@@ -213,6 +218,10 @@ class Klasse:
         "dekorateure",
         "nur_statisch",
         "methodenzahl",
+        "schluessel",
+        "basentexte",
+        "attribute",
+        "operationen",
     )
 
     #: Woran eine Testklasse zu erkennen ist — am Ort, nicht am Namen.
@@ -235,6 +244,25 @@ class Klasse:
         self.nur_statisch = False
         #: Auch die privaten — fuer die Unterscheidung Datenklasse/Dienst.
         self.methodenzahl = 0
+        #: Der Name; bei gleichnamigen Klassen ab der zweiten „Name@Datei:Zeile".
+        self.schluessel = name
+        #: ``[(Name, wie es im Quelltext steht)]``, auch fremde: ``nn.Module``.
+        self.basentexte = []
+        #: Alles aus dem Klassenkörper mit Typ, Wert und Parametern —
+        #: siehe ``klassenglieder.py``. ``felder`` und ``methoden`` oben sind
+        #: die kurze Fassung für Zählungen.
+        self.attribute = []
+        self.operationen = []
+
+    @property
+    def adresse(self):
+        """``Name@Datei`` — eindeutig auch bei gleichnamigen Klassen, ohne die Zeile,
+        die sich mit jeder Änderung verschiebt."""
+        return "%s@%s" % (self.name, self.datei)
+
+    @property
+    def abstrakt(self):
+        return any(o.abstrakt for o in self.operationen)
 
     @property
     def ist_test(self):
@@ -269,6 +297,22 @@ class Klassenmodell:
     def __init__(self, wurzel):
         self.wurzel = Path(wurzel)
         self.klassen = {}
+        #: Gleichnamige ab der zweiten: ``{Schlüssel: Klasse}``. Sie zählen
+        #: nicht mit, das Bild zeigt aber die richtige von beiden.
+        self.doppelte = {}
+        self.namen = Namensaufloesung(self.wurzel.resolve().name)
+        self._linien = None
+
+    def klasse(self, schluessel):
+        """Zum Schlüssel oder zu ``Name@Datei``: Wer eine von mehreren
+        gleichnamigen Klassen fest einträgt, kennt ihre Zeile nicht."""
+        treffer = self.klassen.get(schluessel) or self.doppelte.get(schluessel)
+        if treffer or "@" not in schluessel:
+            return treffer
+        return next((k for k in self.alle() if k.adresse == schluessel), None)
+
+    def alle(self):
+        return [*self.klassen.values(), *self.doppelte.values()]
 
     # ── Einlesen ────────────────────────────────────────────────
     def lesen(self):
@@ -283,6 +327,7 @@ class Klassenmodell:
             except (SyntaxError, OSError, ValueError):
                 continue
             kurz = str(pfad.relative_to(self.wurzel)).replace("\\", "/")
+            self.namen.datei(kurz, baum)
             for knoten in ast.walk(baum):
                 if isinstance(knoten, ast.ClassDef):
                     self._klasse(knoten, kurz)
@@ -294,6 +339,7 @@ class Klassenmodell:
             name = self._name(basis)
             if name and name not in FREMD:
                 k.basen.append(name)
+        k.basentexte = [(kurzname(b), quelltext(b)) for b in knoten.bases]
         k.dekorateure = [self._name(d) for d in knoten.decorator_list]
         eigene, statisch = 0, 0
         for teil in knoten.body:
@@ -307,9 +353,17 @@ class Klassenmodell:
         k.methodenzahl = eigene
         k.nur_statisch = bool(eigene) and statisch == eigene
         self._felder(knoten, k)
-        # Gleichnamige Klassen in mehreren Dateien: die erste gewinnt, die
-        # zweite waere im Bild ohnehin nicht unterscheidbar.
-        self.klassen.setdefault(k.name, k)
+        glieder = Gliederleser(knoten).lesen()
+        k.attribute = list(glieder.attribute.values())
+        k.operationen = glieder.operationen
+        # Gleichnamige Klassen in mehreren Dateien: Unter dem Namen steht die
+        # erste, die weiteren unter Name, Datei und Zeile.
+        if k.name in self.klassen:
+            k.schluessel = "%s@%s:%d" % (k.name, k.datei, k.zeile)
+            self.doppelte[k.schluessel] = k
+        else:
+            self.klassen[k.name] = k
+        self.namen.merken(k)
 
     def _felder(self, knoten, k):
         """``self.x = …`` einsammeln — Attribut oder Beziehung."""
@@ -373,15 +427,24 @@ class Klassenmodell:
 
     # ── Auswerten ───────────────────────────────────────────────
     def beziehungen(self):
-        raus = []
-        for k in self.klassen.values():
-            for basis in k.basen:
-                if basis in self.klassen:
-                    raus.append(Beziehung(k.name, basis, Beziehung.ERBT))
-            for feld, ziel, viel in k.haelt:
-                if ziel in self.klassen:
-                    raus.append(Beziehung(k.name, ziel, Beziehung.HAELT, feld, viel))
-        return raus
+        if self._linien is None:
+            self._linien = [linie for k in self.alle() for linie in self._linien_von(k)]
+        return self._linien
+
+    def _linien_von(self, k):
+        """Alle Linien, die bei ``k`` beginnen, jede genau einmal."""
+        gehalten = [(z, Beziehung.HAELT, f, v) for f, z, v in k.haelt]
+        for a in k.attribute:
+            gehalten += [(z, Beziehung.HAELT, a.name, v) for z, v in a.haelt]
+        genannt = [(z, Beziehung.NUTZT, a.name, "") for a in k.attribute for z in a.nennt]
+        genannt += [(z, Beziehung.NUTZT, o.name + "()", "") for o in k.operationen for z in o.nennt]
+        gesehen = set()
+        for name, art, rolle, viel in [(b, Beziehung.ERBT, "", "1") for b in k.basen] + gehalten + genannt:
+            ziel = self.namen.finden(name, k.datei)
+            if ziel is None or (ziel is k and art != Beziehung.HAELT) or (ziel, art, rolle) in gesehen:
+                continue
+            gesehen.add((ziel, art, rolle))
+            yield Beziehung(k.schluessel, ziel.schluessel, art, rolle, viel)
 
     def dickster_ast(self):
         """Die Klasse, die am meisten hält — dort ist am meisten zu sehen."""
@@ -394,37 +457,22 @@ class Klassenmodell:
                 beste, zahl = k.name, eigene
         return beste
 
-    def nachbarschaft(self, start=None, tiefe=2):
-        """Die Wurzel und alles, was in `tiefe` Schritten erreichbar ist.
+    def nachbarschaft(self, start=None, tiefe=2, objekte=(), beilage=()):
+        """Die Wurzel, alle Oberklassen und was in `tiefe` Schritten erreichbar ist.
+
+        Schritte zählen nach unten (Unterklassen) und zu dem, was die
+        Klasse hält; die Kette der Oberklassen ist immer vollständig.
 
         Ein Bild mit 548 Kästen liest niemand. Diese Grenze ist der
         Unterschied zwischen einer Uebersicht und einer Tapete.
+
+        ``objekte`` und ``beilage`` siehe ``Klassenumfeld.ausschnitt``.
         """
         start = start or self.dickster_ast()
-        if not start or start not in self.klassen:
+        klasse = self.klasse(start) if start else None
+        if klasse is None:
             return [], []
-        drin = {start}
-        rand = {start}
-        for _ in range(max(0, int(tiefe))):
-            neu = set()
-            for name in rand:
-                k = self.klassen.get(name)
-                if not k:
-                    continue
-                for _f, ziel, _v in k.haelt:
-                    if ziel in self.klassen:
-                        neu.add(ziel)
-                for basis in k.basen:
-                    if basis in self.klassen:
-                        neu.add(basis)
-            neu -= drin
-            if not neu:
-                break
-            drin |= neu
-            rand = neu
-        kaesten = [self.klassen[n] for n in sorted(drin)]
-        linien = [b for b in self.beziehungen() if b.von in drin and b.nach in drin]
-        return kaesten, linien
+        return Klassenumfeld(self).ausschnitt(klasse.schluessel, tiefe, objekte, beilage)
 
     #: Die Kategorien in der Reihenfolge, in der sie geprueft werden.
     #: Die erste passende gewinnt — sonst zaehlte eine Model-Klasse mit
@@ -480,8 +528,8 @@ class Klassenmodell:
         SYSTEMBEDINGT frei steht, von dem, was frei steht, weil niemand es
         eingehaengt hat.
         """
-        gehalten = {z for k in self.klassen.values() for _f, z, _v in k.haelt if z in self.klassen}
-        basen = {b for k in self.klassen.values() for b in k.basen if b in self.klassen}
+        gehalten = {z.nach for z in self.beziehungen() if z.art == Beziehung.HAELT}
+        basen = {z.nach for z in self.beziehungen() if z.art == Beziehung.ERBT}
         toepfe = {schluessel: [] for schluessel, _l, _e in self.KATEGORIEN}
         for name in sorted(self.klassen):
             toepfe[self._topf(self.klassen[name], gehalten, basen)].append(name)
@@ -536,8 +584,7 @@ class Klassenmodell:
         drei zu fein — dann hat die Haelfte der Bereiche einen Eintrag.
         """
         bereiche = {}
-        for name in sorted(self.klassen):
-            k = self.klassen[name]
+        for k in sorted(self.alle(), key=lambda k: k.schluessel):
             teile = k.datei.split("/")
             # Liegt die Datei direkt im eingelesenen Ordner, ist ihr
             # eigener Name die Gruppe — `models.py`, `admin.py`. Vorher
@@ -545,7 +592,7 @@ class Klassenmodell:
             # (24.08.2026: „Entferne den Eintrag Wurzel bei den
             # Kategorien, den verstehe ich nicht").
             schluessel = "/".join(teile[:2]) if len(teile) > 2 else teile[0]
-            bereiche.setdefault(schluessel, []).append(name)
+            bereiche.setdefault(schluessel, []).append(k.schluessel)
         return [
             {"name": n, "namen": v, "zahl": len(v)}
             for n, v in sorted(bereiche.items(), key=lambda p: (-len(p[1]), p[0]))
@@ -563,7 +610,7 @@ class Klassenmodell:
         """
         from .gliederung import nach_rolle as gliedern
 
-        return gliedern((name, self.klassen[name].datei) for name in sorted(self.klassen))
+        return gliedern(sorted((k.schluessel, k.datei) for k in self.alle()))
 
     def steckbrief(self, name):
         """Alles zu EINER Klasse — für Hover und Popup.
@@ -580,51 +627,60 @@ class Klassenmodell:
         ist im Bild oft nicht zu sehen, weil der Halter außerhalb der
         gezeigten Nachbarschaft liegt.
         """
-        k = self.klassen.get(name)
-        if k is None:
-            return None
-        genutzt, beerbt = [], []
-        for anderer in sorted(self.klassen):
-            a = self.klassen[anderer]
-            for feld, ziel, viel in a.haelt:
-                if ziel == name:
-                    genutzt.append({"von": anderer, "feld": feld, "viel": viel})
-            if name in a.basen:
-                beerbt.append(anderer)
+        return self.steckbriefe([name]).get(name)
+
+    def _steckbrief(self, k, hin, her):
+        """``hin``: Linien, die bei ``k`` beginnen; ``her``: die dort enden."""
+        genutzt = [
+            {"von": z.von, "feld": z.name, "viel": z.vielfachheit} for z in her if z.art == Beziehung.HAELT
+        ]
+        beerbt = [z.von for z in her if z.art == Beziehung.ERBT]
         return {
-            "name": name,
+            "name": k.schluessel,
             "datei": k.datei,
             "zeile": k.zeile,
-            "basen": [b for b in k.basen if b in self.klassen],
-            "fremde_basen": [b for b in k.basen if b not in self.klassen],
+            "basen": [z.nach for z in hin if z.art == Beziehung.ERBT],
+            "fremde_basen": [text for name, text in k.basentexte if self.namen.finden(name, k.datei) is None],
             "felder": [f.zeile for f in k.felder],
             "methoden": k.methoden,
             "methodenzahl": k.methodenzahl,
+            # Dasselbe wie im Kasten: jede Zeile ganz, mit Typ und Wert.
+            "attribute": [a.zeile for a in k.attribute],
+            "operationen": [o.zeile for o in k.operationen],
             # Was sie als Instanz haelt — die „Unterklassen als Member".
-            "haelt": [{"feld": f, "klasse": z, "viel": v} for f, z, v in k.haelt if z in self.klassen],
+            "haelt": [
+                {"feld": z.name, "klasse": z.nach, "viel": z.vielfachheit}
+                for z in hin
+                if z.art == Beziehung.HAELT
+            ],
             "haelt_fremd": [
                 {"feld": f, "klasse": z, "viel": v} for f, z, v in k.haelt if z not in self.klassen
             ],
-            "genutzt_von": genutzt,
-            "beerbt_von": beerbt,
+            "genutzt_von": sorted(genutzt, key=lambda g: g["von"]),
+            "beerbt_von": sorted(beerbt),
             "ist_test": k.ist_test,
         }
 
     def steckbriefe(self, namen):
         """Steckbriefe für die gezeigten Klassen — als Woerterbuch."""
+        hin, her = {}, {}
+        for linie in self.beziehungen():
+            hin.setdefault(linie.von, []).append(linie)
+            her.setdefault(linie.nach, []).append(linie)
         raus = {}
         for name in namen:
-            eintrag = self.steckbrief(name)
-            if eintrag:
-                raus[name] = eintrag
+            k = self.klasse(name)
+            if k is not None:
+                raus[name] = self._steckbrief(k, hin.get(name, []), her.get(name, []))
         return raus
 
     def kennzahlen(self):
         alle = len(self.klassen)
-        gehalten = {z for k in self.klassen.values() for _f, z, _v in k.haelt if z in self.klassen}
-        erben = {b for k in self.klassen.values() for b in k.basen if b in self.klassen}
+        gehalten = {z.nach for z in self.beziehungen() if z.art == Beziehung.HAELT}
+        erben = {z.nach for z in self.beziehungen() if z.art == Beziehung.ERBT}
         return {
             "klassen": alle,
+            "gleichnamige": len(self.doppelte),
             "im_baum": len(gehalten),
             "oberklassen": len(erben),
             "beziehungen": len(self.beziehungen()),

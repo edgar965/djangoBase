@@ -102,8 +102,9 @@ export class SystemStatsLeiste2 extends SystemStatsLeiste {
     if (!pill) return;
     const gpu = this._ziel.querySelector('.ss-pill[data-k="gpu"]');
     pill.hidden = Boolean(gpu && gpu.hidden);
-    // Nie breiter als die GPU-Anzeige daneben (gleicher Aufbau: Zeichen, Text, Balken, Zahl).
-    if (gpu && gpu.offsetWidth) pill.style.maxWidth = gpu.offsetWidth + 'px';
+    // Genau so breit wie die GPU-Anzeige daneben (gleicher Aufbau: Zeichen, Text, Balken, Zahl). Fest statt nur
+    // begrenzt: Bei „frei“ wäre sie sonst schmaler, und die Kopfzeile spränge (siehe _breiteHalten).
+    if (gpu && gpu.offsetWidth) pill.style.width = gpu.offsetWidth + 'px';
     const p = d.gpu_prozesse;
     this._prozesse = Array.isArray(p) ? p : null;
     const name = pill.querySelector('.ss-proz-name');

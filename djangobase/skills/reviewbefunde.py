@@ -208,7 +208,7 @@ class ReviewBefunde(BefundWerkzeug):
     titel = "Review-Mitschriften"
     zweck = (
         "Zieht die Befunde aus den Mitschriften der Review-Seite heraus "
-        "und prueft, ob die genannten Dateien es heute noch gibt."
+        "und prüft, ob die genannten Dateien es heute noch gibt."
     )
     abhilfe = (
         "Nach jedem Review-Durchgang. Eine Mitschrift ist ein "
@@ -236,7 +236,7 @@ class ReviewBefunde(BefundWerkzeug):
             "### 1. Ungepruefter Rueckgabewert\n\n"
             "**Datei: `dienst.py`, Funktion `holen`**\n\n"
             "Der Aufrufer bekommt `None` und merkt es nicht.\n\n---\n\n"
-            "### 2. Pfadpruefung per Zeichenvergleich\n\n"
+            "### 2. Pfadprüfung per Zeichenvergleich\n\n"
             "In `dienst.py` wird `startswith` benutzt.\n",
             "dienst.py": "def holen():\n    return None\n",
         },

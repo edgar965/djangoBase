@@ -53,7 +53,7 @@
     <ul class="nav nav-tabs set-tabs" id="setTabs" role="tablist">
         {% for tab in tabs %}
         <li class="nav-item" role="presentation">
-            <button class="nav-link {% if forloop.first %}active{% endif %}" id="t-{{ tab.slug }}"
+            <button class="nav-link {% if tab.slug == start %}active{% endif %}" id="t-{{ tab.slug }}"
                     data-bs-toggle="tab" data-bs-target="#tab-{{ tab.slug }}" type="button" role="tab">
                 <i class="bi {{ tab.icon }}"></i> {{ tab.label }}
             </button>
@@ -63,7 +63,7 @@
 
     <div class="tab-content">
         {% for tab in tabs %}
-        <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="tab-{{ tab.slug }}" role="tabpanel">
+        <div class="tab-pane fade {% if tab.slug == start %}show active{% endif %}" id="tab-{{ tab.slug }}" role="tabpanel">
             <form method="post" class="set-card">
                 {% csrf_token %}
                 <input type="hidden" name="gruppe" value="{{ tab.slug }}">
@@ -102,6 +102,9 @@
                         {% elif feld.typ == 'csv' %}
                             <input type="text" name="{{ feld.key }}" id="f-{{ tab.slug }}-{{ feld.key }}" value="{{ feld.wert }}"
                                    placeholder="Komma-getrennte Werte" class="set-input-wide">
+                        {% elif feld.typ == 'zeilen' %}
+                            {# Eine Angabe je Zeile. Als einzeiliges Feld verlor der Browser beim Speichern die Umbrüche. #}
+                            <textarea name="{{ feld.key }}" id="f-{{ tab.slug }}-{{ feld.key }}" rows="5" class="set-input-wide">{{ feld.wert }}</textarea>
                         {% elif feld.typ == 'password' %}
                             <input type="password" name="{{ feld.key }}" id="f-{{ tab.slug }}-{{ feld.key }}" value="{{ feld.wert }}"
                                    autocomplete="new-password">
@@ -153,7 +156,9 @@
 .set-input input[type=text], .set-input input[type=number], .set-input input[type=password], .set-input select {
     width: 100%; max-width: 320px; background: var(--dbt-flaeche-tief, #0d1117); color: var(--dbt-text, #e9f0f8);
     border: 1px solid var(--dbt-rand-stark, #2a466e); border-radius: 6px; padding: 6px 10px; font-size: .9rem; }
-.set-input input.set-input-wide { max-width: 560px; font-family: var(--dbt-schrift-mono, ui-monospace, Consolas, monospace); font-size: .85rem; }
+.set-input textarea { width: 100%; background: var(--dbt-flaeche-tief, #0d1117); color: var(--dbt-text, #e9f0f8);
+    border: 1px solid var(--dbt-rand-stark, #2a466e); border-radius: 6px; padding: 6px 10px; }
+.set-input input.set-input-wide, .set-input textarea.set-input-wide { max-width: 560px; font-family: var(--dbt-schrift-mono, ui-monospace, Consolas, monospace); font-size: .85rem; }
 .set-input input[type=color] { width: 48px; height: 32px; padding: 0; border: 1px solid var(--dbt-rand-stark, #2a466e);
     border-radius: 6px; background: var(--dbt-flaeche-tief, #0d1117); cursor: pointer; }
 .set-colorval { background: var(--dbt-flaeche-tief, #0d1117); color: var(--dbt-akzent-text, #a5d6ff); padding: 2px 8px; border-radius: 4px; font-size: .82rem; }

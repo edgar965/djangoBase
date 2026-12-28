@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Cachekonzept als Befund-Werkzeug — Hilfe -> Skills und Hilfe -> Review.
 
-Prueft dasselbe wie die Konformitaetspruefung ``tests/konform/test_cachekonzept.py``,
-nur als Befundliste mit Ort und Grund: Vorlagen (Modul-Einstieg ueber
+Prüft dasselbe wie die Konformitätsprüfung ``tests/konform/test_cachekonzept.py``,
+nur als Befundliste mit Ort und Grund: Vorlagen (Modul-Einstieg über
 ``{% static %}?t=``, Zeitstempel an Statik), JavaScript (Kennung in
 Import-Adressen) und die Einstellungen (Middleware, Fassungspfad, ASGI-Huelle).
 Die Regeln selbst stehen in ``djangobase/cachekonzept.py`` und auf
@@ -17,18 +17,18 @@ __all__ = ["Cachekonzept"]
 
 
 class Cachekonzept(BefundWerkzeug):
-    """Haelt das Projekt das Cache-Konzept ein — auch bei ES-Modulen?"""
+    """Hält das Projekt das Cache-Konzept ein — auch bei ES-Modulen?"""
 
     slug = "cachekonzept"
     titel = "Cache-Konzept: Seiten, Statik und ES-Module"
     zweck = (
         "HTML nie aus dem Zwischenspeicher, Statik mit Fassung, ES-Module "
-        "ueber den Fassungspfad, keine Kennung in Import-Adressen, keine "
+        "über den Fassungspfad, keine Kennung in Import-Adressen, keine "
         "pauschale NoCache-Middleware, Fassungspfad und StatikKopfzeilen "
-        "eingehaengt. Erklaert auf Hilfe -> Cache."
+        "eingehängt. Erklärt auf Hilfe -> Cache."
     )
     befund = (
-        "Ein Modul-Einstieg mit `{% static %}?t=` laesst die Geschwister-"
+        "Ein Modul-Einstieg mit `{% static %}?t=` lässt die Geschwister-"
         "module aus dem Zwischenspeicher kommen: `SyntaxError: does not "
         "provide an export named …`, leere Seite bei HTTP 200 "
         "(3DTools, 05.09.2026)."
@@ -61,7 +61,7 @@ class Cachekonzept(BefundWerkzeug):
             skripte += 1
             befunde.extend(self._befunde(Regeln.skript(self.kurz(pfad), self._text(pfad))))
         befunde.extend(self._befunde(Regeln.einstellungen()))
-        kopf = "%d Vorlagen und %d Skripte geprueft, dazu Middleware, urls.py und asgi.py" % (
+        kopf = "%d Vorlagen und %d Skripte geprüft, dazu Middleware, urls.py und asgi.py" % (
             vorlagen,
             skripte,
         )

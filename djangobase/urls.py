@@ -131,12 +131,14 @@ urlpatterns = [
     path("review/kontext/", ReviewKontextView.as_view(), name="review_kontext"),
     # Haupt-Einstellungen: Profil-Combobox + alle Gruppen als Tabs.
     path("einstellungen/", EinstellungenTabsView.as_view(), name="einstellungen"),
-    # Einzelseiten je Gruppe (Rueckwaerts-Kompatibilitaet / Deep-Links).
+    # Dieselbe Seite unter der Adresse, die das Menü „Einstellungen → djangoBase“ öffnet (28.12.2026); die
+    # Adresse darüber bleibt für Projekte mit eigenem Menü und für Lesezeichen.
     path(
         "einstellungen/djangobase/",
-        EinstellungenView.as_view(gruppe="djangobase"),
+        EinstellungenTabsView.as_view(start="djangobase"),
         name="einstellungen_djangobase",
     ),
+    # Einzelseiten je Gruppe (Rueckwaerts-Kompatibilitaet / Deep-Links).
     path("einstellungen/website/", EinstellungenView.as_view(gruppe="website"), name="einstellungen_website"),
     path("einstellungen/email/", EinstellungenView.as_view(gruppe="email"), name="einstellungen_email"),
     path("einstellungen/theme/", ThemeSeite.as_view(), name="einstellungen_theme"),

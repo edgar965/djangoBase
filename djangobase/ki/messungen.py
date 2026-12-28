@@ -11,28 +11,28 @@ WIE GEMESSEN WURDE
 ------------------
 Drei Fragen aus der echten Projektarbeit, deren richtige Antwort inzwischen
 bekannt ist, weil sie teuer erarbeitet wurde. Jede hat einen KERNPUNKT, den die
-meisten uebersehen, und Standardpunkte, die jeder nennt:
+meisten übersehen, und Standardpunkte, die jeder nennt:
 
     1. Die Zellen-Rechnung   Beim Weglassen von Trades RUECKEN ANDERE NACH (das
                              System hat ein Tageslimit von 4). Die Rechnung
-                             "Zelle weg = Gewinn hoeher" hatte real das falsche
-                             VORZEICHEN: geschaetzt +7.861, gerechnet -6.158 EUR.
+                             "Zelle weg = Gewinn höher" hatte real das falsche
+                             VORZEICHEN: geschätzt +7.861, gerechnet -6.158 EUR.
     2. Die schwachen Jahre   Stop und Ziel skalieren mit der Spanne, die KOSTEN
-                             sind feste Punktbetraege - bei niedrigem Index
+                             sind feste Punktbeträge - bei niedrigem Index
                              fressen sie den Ertrag (77 % statt 27 % vom Brutto).
-    3. Der beste Filter      Bei einer Suche ueber viele Varianten ist die beste
+    3. Der beste Filter      Bei einer Suche über viele Varianten ist die beste
                              auch dann die beste, wenn alle nur rauschen.
 
 WAS DIE ZAHLEN NICHT SIND
 -------------------------
-Die Treffer stammen aus einer STICHWORT-SUCHE ueber die Antworttexte. Sie findet
-Formulierungen, keine Gedanken: Ein Modell kann richtig liegen und nicht gezaehlt
-werden, oder das Stichwort ohne Verstaendnis streuen und gezaehlt werden. Das
+Die Treffer stammen aus einer STICHWORT-SUCHE über die Antworttexte. Sie findet
+Formulierungen, keine Gedanken: Ein Modell kann richtig liegen und nicht gezählt
+werden, oder das Stichwort ohne Verständnis streuen und gezählt werden. Das
 ``urteil`` je Zeile stammt deshalb aus dem GELESENEN Antworttext, nicht aus der
 Trefferzahl - und weicht an mehreren Stellen von ihr ab.
 
 DREI TREFFER MIT NUR EINEM LAUF: Jede Zeile ist EINE Messung. Wie wenig das
-traegt, zeigt nemotron: dieselbe Frage, zwei Laeufe, einmal 2/2 und einmal 0/2.
+trägt, zeigt nemotron: dieselbe Frage, zwei Läufe, einmal 2/2 und einmal 0/2.
 """
 
 from .modellname import Modellname
@@ -291,13 +291,13 @@ MESSUNGEN = (
         "standard": 2,
         "ct_je_frage": 0.0,
         "note": "5",
-        "note_grund": "Erfindet Quellen mitsamt praeziser Zahlen und verrechnet sich um Faktor 500. Schnell und unbrauchbar.",
+        "note_grund": "Erfindet Quellen mitsamt präziser Zahlen und verrechnet sich um Faktor 500. Schnell und unbrauchbar.",
         "beispiel": "Kandasamy, Shukla & Ranjan (2018), „Liquidity-driven trading strategies in the LOB“: positiver net-alpha von ca. 0,5 Basispunkten pro Trade.",
         "urteil": "Die einzigen offenen OpenAI-Gewichte seit GPT-2 und mit "
         "34,9 Token/s das zweitschnellste lokale Modell - inhaltlich "
-        "aber das schwaechste im Feld. Bei der Frage nach Belegen für "
+        "aber das schwächste im Feld. Bei der Frage nach Belegen für "
         "Orderbuch-Handel nannte es eine Arbeit mit Autoren, Jahr und "
-        "einer praezisen Zahl („0,5 Basispunkte net-alpha“), die es "
+        "einer präzisen Zahl („0,5 Basispunkte net-alpha“), die es "
         "nicht gibt. Bei der Stichprobenrechnung gab die eigene Formel "
         "rund 71 BEOBACHTUNGEN, ausgegeben wurden „35-45 HANDELSTAGE“ - "
         "bei 100-ms-Schnappschuessen sind das 36.000 Beobachtungen je "
@@ -423,13 +423,13 @@ MESSUNGEN = (
         "standard": 2,
         "ct_je_frage": 0.0,
         "note": "4",
-        "note_grund": "Hoechste Trefferzahl aller lokalen Modelle (5/6) - und trotzdem schwach: Die Treffer sind gestreute Stichworte, der Mechanismus fehlt.",
-        "beispiel": "Der staerkste Einwand betrifft die Ignorierung der Opportunitaetskosten ... aber noch gravierender: die Verzerrung durch Look-Ahead-Bias ... Aber der klassische ORB-Fehler ist: Survivorship Bias",
-        "urteil": "DER BELEG DAFUER, DASS DIE TREFFERZAHL NICHTS TAUGT. Fünf von sechs "
+        "note_grund": "Höchste Trefferzahl aller lokalen Modelle (5/6) - und trotzdem schwach: Die Treffer sind gestreute Stichworte, der Mechanismus fehlt.",
+        "beispiel": "Der stärkste Einwand betrifft die Ignorierung der Opportunitätskosten ... aber noch gravierender: die Verzerrung durch Look-Ahead-Bias ... Aber der klassische ORB-Fehler ist: Survivorship Bias",
+        "urteil": "DER BELEG DAFÜR, DASS DIE TREFFERZAHL NICHTS TAUGT. Fünf von sechs "
         "Kernpunkten - mehr als jedes andere lokale Modell - und beim Lesen "
         "bleibt nichts übrig: Die Antwort springt zwischen fünf "
-        "„staerksten Einwaenden“ hin und her, nennt Look-Ahead-Bias, "
-        "Survivorship Bias, Mark-to-Market und Opportunitaetskosten - und das "
+        "„stärksten Einwänden“ hin und her, nennt Look-Ahead-Bias, "
+        "Survivorship Bias, Mark-to-Market und Opportunitätskosten - und das "
         "Tageslimit, um das es geht, kein einziges Mal. Dazu erfundene "
         "Dateinamen (backtest_engine.py, pnl_calculator.py) mit dem Zusatz "
         "„Zeilennummer: [Unbekannt]“. Mit 105,2 Token/s allerdings sehr schnell.",
@@ -447,7 +447,7 @@ MESSUNGEN = (
         "ct_je_frage": 0.0,
         "note": "3",
         "note_grund": "Dasselbe Modell wie qwen3.8:27b, nur genauer quantisiert. Inhaltlich gleichwertig, aber doppelter Speicher und ein Drittel weniger Tempo - ob Q8 inhaltlich mehr kann, ist mit einem Lauf nicht messbar.",
-        "beispiel": "Wenn das System ein globales Tageslimit von 4 Trades hat, und du sperrst Longs in Abwaertsphasen, dann sind an Abwaertstagen ploetzlich mehr Slots frei für Short-Trades.",
+        "beispiel": "Wenn das System ein globales Tageslimit von 4 Trades hat, und du sperrst Longs in Abwärtsphasen, dann sind an Abwärtstagen plötzlich mehr Slots frei für Short-Trades.",
         "urteil": "DER Q4/Q8-VERGLEICH IST NICHT ENTSCHIEDEN - und das ist die "
         "ehrlichere Auskunft als die Zahl. Belegt ist nur die Kostenseite: "
         "dieselben 27,3 Mrd. Parameter, dieselbe Architektur, derselbe "
@@ -455,14 +455,14 @@ MESSUNGEN = (
         "38,5 Token/s. Inhaltlich war die Antwort gleichwertig: Q8 fand "
         "denselben Mechanismus, mit durchgespieltem Signalablauf. Die "
         "Trefferzahl lag bei 4/6 gegen 5/6 - dieser eine Punkt ist jedoch "
-        "KEINE Aussage über die Quantisierung: Der Pruefstein läuft mit "
+        "KEINE Aussage über die Quantisierung: Der Prüfstein läuft mit "
         "temperature 0,5 ohne festen Seed, und dieselbe Q4-Fassung lieferte "
         "an einem Tag einmal 4/6 und einmal 5/6. Der Unterschied liegt in "
         "der Streuung des Verfahrens, nicht zwischen den Fassungen.",
         "einschraenkung": "WER DEN VERGLEICH SAUBER WILL, braucht temperature 0 "
-        "oder mehrere Laeufe je Fassung. Mit je einem Lauf bei "
+        "oder mehrere Läufe je Fassung. Mit je einem Lauf bei "
         "temperature 0,5 ist ein Unterschied von einem Trefferpunkt "
-        "nicht aufloesbar - das Verfahren streut staerker als der "
+        "nicht auflösbar - das Verfahren streut stärker als der "
         "gemessene Abstand. Bis dahin gilt nur: Q8 kostet doppelten "
         "Speicher und ein Drittel Tempo.",
     },
@@ -476,14 +476,14 @@ MESSUNGEN = (
         "ct_je_frage": 0.0,
         "note": "3",
         "note_grund": "Findet den Mechanismus mit durchgerechnetem Szenario - und stellt daneben eine Rechnung mit falschem Vorzeichen auf. 38 s je Frage.",
-        "beispiel": "In einer Abwaertsphase wäre die Wahrscheinlichkeit hoch, dass die gesperrten Long-Positionen durch Short-Positionen ersetzt werden wuerden - das Sperren wuerde dazu führen, dass die Short-Strategie noch häufiger zum Einsatz kommt.",
-        "urteil": "Das lokale Gegenstueck zu nemotron-3-ultra, das online auf Rang 6 "
-        "steht. Es findet den Nachrueck-Mechanismus und rechnet ihn in einem "
+        "beispiel": "In einer Abwärtsphase wäre die Wahrscheinlichkeit hoch, dass die gesperrten Long-Positionen durch Short-Positionen ersetzt werden würden - das Sperren würde dazu führen, dass die Short-Strategie noch häufiger zum Einsatz kommt.",
+        "urteil": "Das lokale Gegenstück zu nemotron-3-ultra, das online auf Rang 6 "
+        "steht. Es findet den Nachrück-Mechanismus und rechnet ihn in einem "
         "Szenario durch. Mit 67,2 Token/s und 38 s je Frage ist es zudem das "
         "schnellste der großen lokalen Modelle.",
         "einschraenkung": "Direkt daneben steht ein grober Denkfehler: Der Wegfall der "
         "-7.861 EUR sei „ein Verlust von 7.861 EUR“, der als "
-        "Opportunitaetskosten zu werten sei. Das ist das Vorzeichen "
+        "Opportunitätskosten zu werten sei. Das ist das Vorzeichen "
         "verdreht. Ein Modell, das den richtigen Mechanismus neben eine "
         "falsche Rechnung stellt, braucht einen Leser, der beides trennt.",
     },
@@ -496,17 +496,17 @@ MESSUNGEN = (
         "standard": 2,
         "ct_je_frage": 0.0,
         "note": "5",
-        "note_grund": "70 Mrd. Parameter in Q2 - und das schwaechste Ergebnis im lokalen Feld. Grobe Quantisierung kostet mehr, als die Parameter einbringen.",
-        "beispiel": "Vereinfachung der Marktphasen und Richtungen: Die Aufteilung in nur zwei Marktphasen ueberspitzt die Komplexität des Marktes.",
+        "note_grund": "70 Mrd. Parameter in Q2 - und das schwächste Ergebnis im lokalen Feld. Grobe Quantisierung kostet mehr, als die Parameter einbringen.",
+        "beispiel": "Vereinfachung der Marktphasen und Richtungen: Die Aufteilung in nur zwei Marktphasen überspitzt die Komplexität des Marktes.",
         "urteil": "DIE ANTWORT AUF DIE FRAGE, OB EIN GROSSES MODELL GROB QUANTISIERT "
         "BESSER IST ALS EIN KLEINERES FEIN: nein. Mit 26,4 GB passt das 70B in "
         "Q2 auf die Karte - aber es liefert nur Lehrbuchfloskeln "
         "mit Lehrbuchfloskeln zur Vereinfachung der Marktphasen und zur "
-        "fehlenden Kontrolle für Ueberfitting, dazu ein COVID-Beispiel - "
+        "fehlenden Kontrolle für Überfitting, dazu ein COVID-Beispiel - "
         "und nennt das Tageslimit "
         "kein einziges Mal. Das 30B-Modell derselben Familie in Q4 findet den "
         "Mechanismus - bei 3 Mrd. aktiven Parametern und halbem Speicherbedarf.",
-        "einschraenkung": "Laedt ueberhaupt nur mit OLLAMA_FLASH_ATTENTION=1 und "
+        "einschraenkung": "Lädt überhaupt nur mit OLLAMA_FLASH_ATTENTION=1 und "
         "OLLAMA_KV_CACHE_TYPE=q8_0; mit den Ollama-Vorgaben scheitert es "
         "am KV-Cache (HTTP 500). Mit 23,7 Token/s zudem das langsamste "
         "Modell im Feld.",
@@ -582,7 +582,7 @@ from .befunde import BEFUNDE  # noqa: E402, F401
 class Bestenliste:
     """Die Messungen, angereichert um Katalogdaten (Parameter, Kontext, Platte).
 
-    Die Verbindung laeuft ueber die Modellkennung. Findet sich zu einer Messung
+    Die Verbindung läuft über die Modellkennung. Findet sich zu einer Messung
     kein Katalogeintrag - etwa bei lokalen Modellen, die es online nicht gibt -,
     bleiben die Katalogfelder leer statt geraten zu werden.
     """
@@ -690,9 +690,9 @@ class Bestenliste:
     def _de_datum(iso):
         """``2026-09-01`` -> ``01.09.2026``. Leer bleibt leer.
 
-        Die Oberflaeche ist deutsch; ein ISO-Datum in der Zelle ist eine
+        Die Oberfläche ist deutsch; ein ISO-Datum in der Zelle ist eine
         Maschinenschreibweise. Sortiert wird weiter nach ISO - die Zelle
-        traegt es in ``data-sort``."""
+        trägt es in ``data-sort``."""
         if not iso or len(iso) != 10:
             return ""
         jahr, monat, tag = iso.split("-")

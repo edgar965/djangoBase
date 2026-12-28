@@ -57,9 +57,9 @@ class Cssdubletten(BefundWerkzeug):
     slug = "css-dubletten"
     titel = "CSS: dieselbe Regel in mehreren Vorlagen"
     zweck = (
-        "Vergleicht vollstaendige Regeln (Selektor + Rumpf) statt "
+        "Vergleicht vollständige Regeln (Selektor + Rumpf) statt "
         "Zeilenfenster. Was in mehreren Vorlagen wortgleich steht, "
-        "gehoert in eine gemeinsame Stildatei."
+        "gehört in eine gemeinsame Stildatei."
     )
     befund = (
         "`doppelcode` meldet CSS als Bruchstuecke — 20 doppelte Zeilen "

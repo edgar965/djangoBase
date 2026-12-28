@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """ReviewLauf — eine Sitzung mit einem Modell, in drei Betriebsarten.
 
-    frage     Eine Frage, eine Antwort. Fuer „Was haelst du von dieser Stelle?"
+    frage     Eine Frage, eine Antwort. Für „Was hälst du von dieser Stelle?"
     dialog    Ein Bereich, beliebig viele Runden. Nachfassen ist der Punkt:
-              Die erste Antwort eines Modells ist erfahrungsgemaess eine Liste
+              Die erste Antwort eines Modells ist erfahrungsgemäß eine Liste
               plausibler Lehrbuchbefunde; erst die Nachfrage mit einer Messung
               trennt sie von den echten.
     bereiche  Mehrere Bereiche GLEICHZEITIG, je ein eigener Verlauf. Nachfassen
@@ -11,11 +11,11 @@
 
 WARUM DAS PAKET AUS DEM ECHTEN QUELLTEXT GEBAUT WIRD und nicht von Hand
 zusammenkopiert: Ein Paket, das von der Platte abweicht, erzeugt Befunde zu
-Code, den es nicht gibt — und bis das auffaellt, ist mehr Zeit weg als das
+Code, den es nicht gibt — und bis das auffällt, ist mehr Zeit weg als das
 Bauen je gekostet hat.
 
-Alles laeuft im Hintergrund-Faden: Eine Runde dauert je nach Modell und
-Paketgroesse eine bis fuenf Minuten. Die Seite fragt den Zustand ab.
+Alles läuft im Hintergrund-Faden: Eine Runde dauert je nach Modell und
+Paketgröße eine bis fünf Minuten. Die Seite fragt den Zustand ab.
 """
 
 import logging
@@ -35,17 +35,17 @@ logger = logging.getLogger(__name__)
 #: beides verlangt: die ausloesende Eingabe nennen ODER sagen, was fehlt.
 ROLLE = (
     "Du bist ein skeptischer Senior-Reviewer. Deine Aufgabe ist WIDERSPRUCH, "
-    "nicht Zustimmung: Suche Denkfehler, falsche Annahmen, Nebenlaeufigkeit, "
-    "Zahlenfehler, Sicherheitsluecken und fehlende Gegenproben.\n"
+    "nicht Zustimmung: Suche Denkfehler, falsche Annahmen, Nebenläufigkeit, "
+    "Zahlenfehler, Sicherheitslücken und fehlende Gegenproben.\n"
     "REGELN:\n"
-    "1. Jeder Befund nennt DATEI + FUNKTION und beschreibt, wie man ihn ausloest. "
-    "Ohne ausloesenden Fall ist es kein Befund, sondern Geschmack.\n"
+    "1. Jeder Befund nennt DATEI + FUNKTION und beschreibt, wie man ihn auslöst. "
+    "Ohne auslösenden Fall ist es kein Befund, sondern Geschmack.\n"
     "2. Fehlen dir Angaben, sage GENAU welche Datei oder Funktion du brauchst. "
     "Erfinde keinen Code, den du nicht gesehen hast.\n"
-    "3. Sortiere nach Schaden: was Daten verliert, was hängt, was nur haesslich ist.\n"
+    "3. Sortiere nach Schaden: was Daten verliert, was hängt, was nur hässlich ist.\n"
     "4. Antworte auf DEUTSCH, knapp, in Stichpunkten. Keine Zusammenfassung des "
     "Codes — der Fragende kennt ihn.\n"
-    "5. Wirst du widerlegt, zieh den Befund ausdruecklich zurück. Ein Modell, das "
+    "5. Wirst du widerlegt, zieh den Befund ausdrücklich zurück. Ein Modell, das "
     "seine Fehler verteidigt, ist als Kritiker unbrauchbar."
 )
 
@@ -54,8 +54,8 @@ ROLLE = (
 NACHFASSEN = {
     "widerlegen": (
         "Greife jetzt DEINE EIGENE Antwort an. Welcher deiner Befunde hält einer "
-        "Gegenprobe nicht stand, welcher ist Lehrbuchwissen ohne Ausloeser in "
-        "diesem Code? Nenne mindestens einen, den du zuruecknimmst."
+        "Gegenprobe nicht stand, welcher ist Lehrbuchwissen ohne Auslöser in "
+        "diesem Code? Nenne mindestens einen, den du zurücknimmst."
     ),
     "rangfolge": (
         "Genau DREI Änderungen, die ich heute machen soll — nicht vier. Je einen "
@@ -65,7 +65,7 @@ NACHFASSEN = {
     "fehlt": (
         "Was fehlt dir, um sicher zu urteilen? Nenne konkrete Dateien oder "
         "Funktionen, die du sehen musst, und schreibe zu jeder, welche Frage sie "
-        "dir beantworten wuerde."
+        "dir beantworten würde."
     ),
     "ausloesen": (
         "Nimm deinen schwerwiegendsten Befund und beschreibe ihn als Ablauf, den "
@@ -76,7 +76,7 @@ NACHFASSEN = {
 
 
 class ReviewLauf:
-    """Eine Sitzung: ein Partner, ein oder mehrere Faeden."""
+    """Eine Sitzung: ein Partner, ein oder mehrere Fäden."""
 
     #: Obergrenze je Datei im Paket. Groesseres wird GEKUERZT und im Paket als
     #: gekuerzt ausgewiesen — stillschweigend abschneiden hiesse, das Modell
@@ -118,7 +118,7 @@ class ReviewLauf:
     # ------------------------------------------------------------------ starten
 
     def starten(self, *, bereiche=(), frage="", titel=""):
-        """Faeden anlegen und die erste Runde im Hintergrund stellen."""
+        """Fäden anlegen und die erste Runde im Hintergrund stellen."""
         # EIN Werkzeug, EIN Faden — auch wenn drei Bereiche angeklickt sind.
         # Das Werkzeug liest den Diff des ganzen Repositorys; drei Faeden
         # waeren dreimal dasselbe Ergebnis, dreimal die Wartezeit und beim
@@ -152,7 +152,7 @@ class ReviewLauf:
 
     @property
     def ist_werkzeug(self):
-        """Haengt hinten ein Pruefwerkzeug statt eines Modells?"""
+        """Hängt hinten ein Prüfwerkzeug statt eines Modells?"""
         return (self.partner_cfg or {}).get("ziel") == WerkzeugPartner.ZIEL
 
     def _faden_anlegen(self, slug, titel):
@@ -269,13 +269,13 @@ class ReviewLauf:
                     text, hinweis2 = self._funktionen_schneiden(rel, text, funktionen)
                     if text is not None and len(text) > self.MAX_ZEICHEN_DATEI:
                         text = text[: self.MAX_ZEICHEN_DATEI]
-                        hinweis2 += " / danach auf %d Zeichen gekuerzt" % self.MAX_ZEICHEN_DATEI
+                        hinweis2 += " / danach auf %d Zeichen gekürzt" % self.MAX_ZEICHEN_DATEI
                     hinweis = " / ".join(h for h in (hinweis, hinweis2) if h)
                 if text is None:
                     teile.append("### %s\n\n_%s_\n" % (rel, hinweis))
                     continue
                 if gesamt + len(text) > self.MAX_ZEICHEN_PAKET:
-                    teile.append("### %s\n\n_Nicht mehr eingefuegt: Paketgrenze erreicht._\n" % rel)
+                    teile.append("### %s\n\n_Nicht mehr eingefügt: Paketgrenze erreicht._\n" % rel)
                     continue
                 gesamt += len(text)
                 teile.append(
@@ -293,11 +293,11 @@ class ReviewLauf:
 
     @staticmethod
     def _funktionen_schneiden(rel, text, namen):
-        """Nur die genannten Funktionen/Klassen zurueckgeben (nur Python).
+        """Nur die genannten Funktionen/Klassen zurückgeben (nur Python).
 
         MIT ZEILENNUMMERN als Anker: Ein Befund soll auf die Stelle in der
         ECHTEN Datei zeigen, nicht auf eine Zeile im Ausschnitt. Und was NICHT
-        gefunden wurde, steht ausdruecklich dabei — sonst beurteilt das Modell
+        gefunden wurde, steht ausdrücklich dabei — sonst beurteilt das Modell
         einen Ausschnitt, dessen Umfang es für vollständig hält."""
         import ast
 
@@ -333,7 +333,7 @@ class ReviewLauf:
         try:
             return Path(eigen).resolve()
         except OSError:
-            logger.warning("Review: Bereichs-Wurzel nicht aufloesbar: %r", eigen)
+            logger.warning("Review: Bereichs-Wurzel nicht auflösbar: %r", eigen)
             return self.wurzel
 
     #: Endungen, die beim Auffalten eines Verzeichnisses mitgenommen werden.
@@ -354,17 +354,17 @@ class ReviewLauf:
         ``humanbody_core/skeleton/formats.py`` — 504 Zeilen, acht
         Skelett-Formate in einer Datei. Beim Aufteilen in ein Paket
         (eine Klasse je Datei) zeigte der Eintrag ins Leere: Der Bereich
-        haette weiter geladen, nur ohne Quelltext, mit einem „Nicht
+        hätte weiter geladen, nur ohne Quelltext, mit einem „Nicht
         lesbar" mitten im Paket. Genau die Sorte Fehler, die niemand
         bemerkt — die Seite baut sich auf, das Modell antwortet, es
         hatte nur den Code nicht gesehen.
 
         Wer Dateien in Pakete schneidet, soll den Bereich nicht bei
-        jedem Schnitt nachpflegen muessen. Ein Verzeichnis meint alle
+        jedem Schnitt nachpflegen müssen. Ein Verzeichnis meint alle
         Quelldateien darin.
 
         NICHT REKURSIV, mit Absicht: Ein Unterpaket ist eine eigene
-        Einheit und gehoert als eigener Eintrag genannt. Rekursiv waere
+        Einheit und gehört als eigener Eintrag genannt. Rekursiv wäre
         aus einem Tippfehler schnell der halbe Projektbaum geworden.
         """
         raus = []
@@ -399,19 +399,19 @@ class ReviewLauf:
         return raus
 
     def _datei_lesen(self, rel, wurzel=None, kuerzen=True):
-        """Datei unterhalb der Wurzel lesen. Gibt (text, hinweis) zurueck.
+        """Datei unterhalb der Wurzel lesen. Gibt (text, hinweis) zurück.
 
-        `kuerzen=False` liefert die Datei ungekuerzt — noetig, wenn danach noch
+        `kuerzen=False` liefert die Datei ungekürzt — nötig, wenn danach noch
         einzelne Funktionen herausgeschnitten werden (siehe `_paket`).
 
-        Die Wurzelpruefung ist kein Misstrauen gegen die eigene Konfiguration,
+        Die Wurzelprüfung ist kein Misstrauen gegen die eigene Konfiguration,
         sondern gegen Tippfehler: Ein `../..` im Pfad soll eine Meldung geben und
         nicht stillschweigend eine fremde Datei an ein Online-Modell schicken."""
         wurzel = wurzel or self.wurzel
         try:
             ziel = (wurzel / rel).resolve()
         except OSError as e:
-            return None, "Pfad nicht aufloesbar: %s" % e
+            return None, "Pfad nicht auflösbar: %s" % e
         if not self._liegt_in(ziel, wurzel):
             logger.warning("Review: Datei außerhalb der Wurzel abgelehnt: %s", ziel)
             return None, "Liegt außerhalb der Bereichs-Wurzel — nicht gesendet."
@@ -428,11 +428,11 @@ class ReviewLauf:
 
     @staticmethod
     def _liegt_in(ziel, wurzel):
-        """Enthaeltnis-Pruefung, unter Windows ohne Ruecksicht auf Gross-/Klein.
+        """Enthältnis-Pruefung, unter Windows ohne Rücksicht auf Gross-/Klein.
 
         `is_relative_to` vergleicht Zeichenketten. Steht in der Konfiguration
         `A:\\Shared\\djangoBase` und liefert `resolve()` `a:\\shared\\djangobase`,
-        wird eine voellig legitime Datei abgelehnt (Befund aus dem Review dieses
+        wird eine völlig legitime Datei abgelehnt (Befund aus dem Review dieses
         Werkzeugs, 13.08.2026). Das ist kein Loch, sondern eine Absage an der
         falschen Stelle — laut aber nutzlos. `os.path.normcase` ist auf anderen
         Systemen wirkungslos, dort ist Gross-/Kleinschreibung bedeutsam."""

@@ -58,7 +58,10 @@ BILDWERKE = (
         "Klassenmodell",
         (
             "djangobase/views/klassenmodell.py",
+            "djangobase/views/klassenbaum.py",
             "djangobase/umbau/klassenbild.py",
+            "djangobase/umbau/klassenanordnung.py",
+            "djangobase/umbau/klassenkasten.py",
             "djangobase/templates/djangobase/hilfe/klassenmodell.html",
         ),
     ),

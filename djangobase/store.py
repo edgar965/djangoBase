@@ -79,7 +79,7 @@ GRUPPEN = {
                 "test_bereiche",
                 "zeilen",
                 "Test-Bereiche (Hilfe → Tests, Spalte „Bereich“) — eine Zeile je "
-                "Bereich: slug | Anzeigename | modulpraefix, modulpraefix. "
+                "Bereich: slug | Anzeigename | Modulpräfix, Modulpräfix. "
                 "Leer = aus dem Ordner abgeleitet.",
             ),
             (
@@ -97,8 +97,14 @@ GRUPPEN = {
                 "die Liste zeigt nur die Tests dieses Projekts.",
             ),
             # --- Navigation / Menue ---
-            ("einstellungen_menu", "bool", "Menue-Gruppe 'Einstellungen' im djangoBase-Nav-Block einblenden"),
-            ("hilfe_menu", "bool", "Menue-Gruppe 'Hilfe' im djangoBase-Nav-Block einblenden"),
+            ("einstellungen_menu", "bool", "Menügruppe „Einstellungen“ im Seitenmenü zeigen"),
+            ("hilfe_menu", "bool", "Menügruppe „Hilfe“ im Seitenmenü zeigen"),
+            (
+                "hilfe_djangobase_seiten",
+                "bool",
+                "Unter „Hilfe“ auch die Unterseiten von djangoBase zeigen (Versionen, Logs, Tests, Cache, "
+                "Review …). Aus: nur die eigenen Hilfeseiten des Projekts; die Adressen bleiben erreichbar.",
+            ),
             # --- Versionen-Seite ---
             ("version_commits_per_page", "int", "Versionen-Seite: Commits pro Repo aus GitHub holen"),
             (

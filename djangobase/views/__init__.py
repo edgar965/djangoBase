@@ -12,6 +12,7 @@ from .benutzer import (
 from .cacheseite import CacheView
 from .jobs import JobsView
 from .ki_modelle import KiModelleView
+from .klassenbild import KlassenbildView
 from .klassenmodell import KlassenmodellView
 from .logs import LogsClearView, LogsView
 from .review import ReviewNachfassenView, ReviewStartView, ReviewStatusView, ReviewView
@@ -52,6 +53,7 @@ __all__ = [
     "EinstellungenView",
     "EinstellungenTabsView",
     "SkillsView",
+    "KlassenbildView",
     "KlassenmodellView",
     "CacheView",
     "TrafficView",

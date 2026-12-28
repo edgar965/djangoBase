@@ -1,49 +1,49 @@
 # -*- coding: utf-8 -*-
-"""Cachekonzept — prueft ein Projekt gegen die Cache-Regeln von djangoBase.
+"""Cachekonzept — prüft ein Projekt gegen die Cache-Regeln von djangoBase.
 
 EINE QUELLE, DREI VERBRAUCHER (06.09.2026, Edgar: „dokumentiere das Caching-
-Konzept (auch fuer ES-Module usw.) in djangoBase Hilfe - Cache … und schreibe
+Konzept (auch für ES-Module usw.) in djangoBase Hilfe - Cache … und schreibe
 Testcases unter CodeReview und ganz normale djangoBase-Testcases, die jede
-Seite ueberpruefen, ob das richtig drin ist, inkl. ES-Module")
+Seite überprüfen, ob das richtig drin ist, inkl. ES-Module")
 ================================================================================
-    * Hilfe -> Cache              erklaert die Regeln und zeigt die Befunde
+    * Hilfe -> Cache              erklärt die Regeln und zeigt die Befunde
     * Hilfe -> Skills / Review    `skills.cachekonzept.Cachekonzept` (Befund-Werkzeug)
-    * Konformitaetspruefung       `tests/konform/test_cachekonzept.py` (rot, wenn
-                                  eine Vorlage oder Einstellung dagegen verstoesst)
+    * Konformitätsprüfung       `tests/konform/test_cachekonzept.py` (rot, wenn
+                                  eine Vorlage oder Einstellung dagegen verstößt)
 
 Alle drei rufen DIESES Modul. Eine Regel, die nur an einer der drei Stellen
-stuende, waere nach der zweiten Woche keine mehr.
+stünde, wäre nach der zweiten Woche keine mehr.
 
 DIE REGELN — und der Vorfall, aus dem jede stammt
 =================================================
-1. HTML nie aus dem Zwischenspeicher (``CacheHeaderMiddleware``, traegt sich
+1. HTML nie aus dem Zwischenspeicher (``CacheHeaderMiddleware``, trägt sich
    selbst ein). Wer nach einem Deploy die Seite von gestern sieht, sucht den
    Fehler im Code.
-2. Keine pauschale ``NoCache``-Middleware: Sie macht die zweite Haelfte kaputt,
-   jede Seite laedt dann saemtliche Module neu, und jede ``?v=``-Kennung ist
+2. Keine pauschale ``NoCache``-Middleware: Sie macht die zweite Hälfte kaputt,
+   jede Seite lädt dann sämtliche Module neu, und jede ``?v=``-Kennung ist
    wirkungslos (ShortLongX, 3DTools bis 28.08.2026).
-3. Eigene Statik traegt eine Fassung — aber KEINEN Zeitstempel ``?t={% now %}``
-   an Skript- und Stildateien: Der aendert sich jede Sekunde, die Datei liegt
-   nie im Zwischenspeicher, und jede Seite laedt alles neu. Fuer Adressen von
-   Daten (``bvhUrl``) ist ``?t=`` richtig, fuer Statik nicht.
-4. ES-Module ueber ``{% fassungspfad %}`` (``/statik/v-<fassung>/…``), nicht
-   ueber ``{% static %}?t=`` oder ``?v=``: Eine Abfrage vererbt sich NICHT auf
+3. Eigene Statik trägt eine Fassung — aber KEINEN Zeitstempel ``?t={% now %}``
+   an Skript- und Stildateien: Der ändert sich jede Sekunde, die Datei liegt
+   nie im Zwischenspeicher, und jede Seite lädt alles neu. Für Adressen von
+   Daten (``bvhUrl``) ist ``?t=`` richtig, für Statik nicht.
+4. ES-Module über ``{% fassungspfad %}`` (``/statik/v-<fassung>/…``), nicht
+   über ``{% static %}?t=`` oder ``?v=``: Eine Abfrage vererbt sich NICHT auf
    relative Importe. Die Einstiegsdatei kam frisch, ``./skinning.js`` aus dem
    Zwischenspeicher — ``SyntaxError: does not provide an export named …``,
    leere Seite bei HTTP 200 (3DTools, 05.09.2026, zweimal an einem Tag).
 5. Keine Kennung in Import-Adressen (``from './x.js?v=3'``): dieselbe Datei
-   unter zwei Adressen laedt der Browser zweimal, mit getrennten Zustaenden —
+   unter zwei Adressen lädt der Browser zweimal, mit getrennten Zuständen —
    jeder Klick wurde doppelt aufgezeichnet (21.08.2026).
-6. Der Fassungspfad ist eingehaengt (``include('djangobase.fassungsstatik')``),
+6. Der Fassungspfad ist eingehängt (``include('djangobase.fassungsstatik')``),
    sonst antwortet ``/statik/v-…/`` mit 404 und jede Modulseite ist leer.
 7. ``StatikKopfzeilen`` liegt um die ASGI-Anwendung: Der Entwicklungsserver
-   beantwortet Statik VOR der Middleware; ohne diese Huelle bleibt Statik ohne
-   ``Cache-Control``, und der Browser schaetzt die Frische selbst — 10 % des
-   Dateialters, bei drei Wochen zwei Tage ohne Rueckfrage.
+   beantwortet Statik VOR der Middleware; ohne diese Hülle bleibt Statik ohne
+   ``Cache-Control``, und der Browser schätzt die Frische selbst — 10 % des
+   Dateialters, bei drei Wochen zwei Tage ohne Rückfrage.
 
-Regeln 1, 2, 5 prueft djangoBase seit dem 21.08.2026 an anderer Stelle
+Regeln 1, 2, 5 prüft djangoBase seit dem 21.08.2026 an anderer Stelle
 (``test_cache.py``, ``test_statik.py``, Werkzeug ``esmodulimporte``); sie stehen
-hier der Vollstaendigkeit halber und werden mitgeprueft, damit die Seite
+hier der Vollständigkeit halber und werden mitgeprüft, damit die Seite
 Hilfe -> Cache EIN Bild zeigt.
 """
 
@@ -68,20 +68,20 @@ class Regel:
 
 
 class Cachekonzept:
-    """Findet Verstoesse in Vorlagen, JavaScript und Einstellungen."""
+    """Findet Verstöße in Vorlagen, JavaScript und Einstellungen."""
 
     REGELN = (
         Regel(
             "html-no-store",
             "HTML nie aus dem Zwischenspeicher",
             "Nach einem Deploy sieht der Nutzer sonst die Seite von gestern und sucht den Fehler im Code.",
-            "`CacheHeaderMiddleware` traegt sich selbst ein (`djangobase.apps`). Nichts zu tun — "
+            "`CacheHeaderMiddleware` trägt sich selbst ein (`djangobase.apps`). Nichts zu tun — "
             "nur nicht entfernen.",
         ),
         Regel(
             "keine-nocache-middleware",
             "Keine pauschale NoCache-Middleware",
-            "`no-store` auf ALLES laesst jede Seite saemtliche Module neu laden; jede `?v=`-Kennung "
+            "`no-store` auf ALLES lässt jede Seite sämtliche Module neu laden; jede `?v=`-Kennung "
             "ist dann wirkungslos.",
             "Eigene `NoCacheMiddleware` aus `MIDDLEWARE` streichen; die djangoBase-Middleware "
             "unterscheidet HTML und Statik.",
@@ -89,14 +89,14 @@ class Cachekonzept:
         Regel(
             "kein-zeitstempel-an-statik",
             "Kein `?t={% now %}` an Skript- und Stildateien",
-            "Der Zeitstempel aendert sich jede Sekunde: die Datei liegt nie im Zwischenspeicher, "
-            "jede Seite laedt alles neu.",
-            "`{% fassungspfad 'css/seite.css' %}` — die Fassung aendert sich genau dann, wenn sich "
-            "eine Datei aendert.",
+            "Der Zeitstempel ändert sich jede Sekunde: die Datei liegt nie im Zwischenspeicher, "
+            "jede Seite lädt alles neu.",
+            "`{% fassungspfad 'css/seite.css' %}` — die Fassung ändert sich genau dann, wenn sich "
+            "eine Datei ändert.",
         ),
         Regel(
             "modul-ueber-fassungspfad",
-            "ES-Module ueber `{% fassungspfad %}`, nicht ueber `{% static %}?t=`",
+            "ES-Module über `{% fassungspfad %}`, nicht über `{% static %}?t=`",
             "Eine Abfrage vererbt sich nicht auf relative Importe: Einstieg frisch, Geschwistermodul "
             "alt — `SyntaxError: does not provide an export named …`, leere Seite bei HTTP 200 "
             "(3DTools, 05.09.2026).",
@@ -106,13 +106,13 @@ class Cachekonzept:
         Regel(
             "keine-kennung-in-importen",
             "Keine Kennung in Import-Adressen",
-            "`from './x.js?v=3'` laedt dieselbe Datei ein zweites Mal, mit eigenem Zustand — jeder "
+            "`from './x.js?v=3'` lädt dieselbe Datei ein zweites Mal, mit eigenem Zustand — jeder "
             "Klick doppelt (21.08.2026).",
             "Importe ohne Abfrage lassen; die Fassung kommt aus dem Pfad des Einstiegs.",
         ),
         Regel(
             "fassungspfad-eingehaengt",
-            "Der Fassungspfad ist eingehaengt",
+            "Der Fassungspfad ist eingehängt",
             "Ohne `include('djangobase.fassungsstatik')` antwortet `/statik/v-…/` mit 404, und jede "
             "Modulseite ist leer.",
             "In `urls.py`: `path('', include('djangobase.fassungsstatik'))`.",
@@ -120,7 +120,7 @@ class Cachekonzept:
         Regel(
             "statik-kopfzeilen-im-asgi",
             "`StatikKopfzeilen` um die ASGI-Anwendung",
-            "Der Entwicklungsserver beantwortet Statik vor der Middleware; ohne die Huelle schaetzt "
+            "Der Entwicklungsserver beantwortet Statik vor der Middleware; ohne die Hülle schätzt "
             "der Browser die Frische selbst — 10 % des Dateialters, bei drei Wochen zwei Tage ohne "
             "Rueckfrage.",
             "In `asgi.py`: `application = StatikKopfzeilen(ASGIStaticFilesHandler(get_asgi_application()))`.",
@@ -178,7 +178,7 @@ class Cachekonzept:
 
     @staticmethod
     def _einmal(befunde):
-        """Ein Treffer je Ort — der Modul-Einstieg mit `?t=` faellt sonst zweimal auf."""
+        """Ein Treffer je Ort — der Modul-Einstieg mit `?t=` fällt sonst zweimal auf."""
         gesehen, raus = set(), []
         for b in befunde:
             if b["ort"] in gesehen:
@@ -212,7 +212,7 @@ class Cachekonzept:
                 {
                     "regel": "fassungspfad-eingehaengt",
                     "ort": "urls.py",
-                    "was": "/statik/v-1/x.js loest nicht auf",
+                    "was": "/statik/v-1/x.js löst nicht auf",
                 }
             )
         asgi = cls.asgi_quelle()

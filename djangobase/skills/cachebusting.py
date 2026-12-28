@@ -59,7 +59,7 @@ class Cachebusting(BefundWerkzeug):
     titel = "Cache-Busting: Skript- und Stilzeilen ohne Fassungsangabe"
     zweck = (
         "Jede `<script src>`- und `<link rel=stylesheet>`-Zeile in den "
-        "Vorlagen traegt `?t=` oder `?v=`. Ohne das fuehrt der Browser "
+        "Vorlagen trägt `?t=` oder `?v=`. Ohne das führt der Browser "
         "eine alte Fassung aus, ohne dass irgendwo ein Fehler steht."
     )
     befund = (

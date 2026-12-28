@@ -233,6 +233,7 @@ DJANGOBASE = {
     ...
     "einstellungen_menu": True,   # Einstellungen-Gruppe zeigen (Default True)
     "hilfe_menu": True,           # Hilfe-Gruppe zeigen (Default True)
+    "hilfe_djangobase_seiten": True,  # darin auch die Seiten von djangoBase (Default True)
 }
 ```
 

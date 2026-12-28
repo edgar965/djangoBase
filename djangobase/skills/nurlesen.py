@@ -58,8 +58,8 @@ class NurLesen(BefundWerkzeug):
     slug = "nur-lesen"
     titel = "Nur-Lesen-Verzeichnisse: schreibende Zugriffe"
     zweck = (
-        "Findet Stellen, die in ein als read-only erklaertes Verzeichnis "
-        "schreiben. Konfiguriert ueber "
+        "Findet Stellen, die in ein als read-only erklärtes Verzeichnis "
+        "schreiben. Konfiguriert über "
         '`DJANGOBASE["daten_nur_lesen"]`.'
     )
     befund = (

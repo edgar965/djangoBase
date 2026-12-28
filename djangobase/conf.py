@@ -164,6 +164,9 @@ DEFAULTS = {
     # hierueber pro Gruppe ein-/ausblenden.
     "einstellungen_menu": True,
     "hilfe_menu": True,
+    # Unter „Hilfe“ auch die Seiten von djangoBase (Versionen, Logs, Tests, Pflichtseiten)? Aus: nur die
+    # Einträge aus `hilfe_extra`. Wirkt in `_nav.html` (28.12.2026).
+    "hilfe_djangobase_seiten": True,
     # Eingebaute Benutzer-Verwaltung (Teilnehmer/Provider) als Unterpunkt der
     # Einstellungen-Gruppe. Erscheint in jedem Projekt; benötigt einmalig
     # `migrate djangobase`.

@@ -40,7 +40,7 @@ class ImportZiele(BefundWerkzeug):
     kriterium = 9
     titel = "Importe ins Leere"
     zweck = (
-        "Findet ``from x import y``, wo das Modul ``x`` zum Projekt gehoert "
+        "Findet ``from x import y``, wo das Modul ``x`` zum Projekt gehört "
         "und keinen Namen ``y`` definiert. Solche Dateien werfen beim "
         "Import einen ImportError - auf Modulebene starten sie gar nicht."
     )

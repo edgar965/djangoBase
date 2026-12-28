@@ -59,7 +59,7 @@ class OffeneDatei(BefundWerkzeug):
     """``open()`` ohne ``with`` und ohne ``close()``."""
 
     slug = "offene-datei"
-    titel = "Datei geoeffnet, nie geschlossen"
+    titel = "Datei geöffnet, nie geschlossen"
     zweck = "Findet `f = open(...)` ohne `with` und ohne `close()` in derselben Funktion."
     befund = (
         "Fuenfmal in assistant gefunden, viermal als Abschrift "

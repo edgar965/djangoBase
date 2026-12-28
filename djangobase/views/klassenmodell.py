@@ -28,7 +28,6 @@ from ..umbau import (
     codequalitaet as codequalitaet_modul,
     codezahlen as codezahlen_modul,
     globalbestand as globalbestand_modul,
-    klassenmodell as klassenmodell_modul,
 )
 from ..umbau.ablage import Speicher
 from ..umbau.aufrufnetz import Aufrufnetz
@@ -36,12 +35,7 @@ from ..umbau.codequalitaet import Codequalitaet
 from ..umbau.codezahlen import Codezahlen
 from ..umbau.gliederung import nach_rolle as gliedern
 from ..umbau.globalbestand import Globalbestand, hauptaeste
-from ..umbau.klassenbild import Klassenbild
-from ..umbau.klassenmodell import Klassenmodell
-
-#: Vorgabe fuer die Nachbarschaft. Zwei Schritte zeigen die Wurzel, was sie
-#: haelt, und was DIESE halten — bei drei wird es eine Tapete.
-TIEFE_VORGABE = 2
+from .klassenbaum import EINLESER, TIEFE_VORGABE, Klassenbaum, Modellspeicher
 
 logger = logging.getLogger("djangobase.klassenmodell")
 
@@ -71,40 +65,6 @@ class Letzterlauf:
         )
 
 
-class Modellspeicher(Speicher):
-    """Hält das eingelesene Modell, bis jemand ausdruecklich neu liest.
-
-    DIE ANSAGE (Edgar, 24.08.2026)
-    ==============================
-        „mach auch einen Refresh button, damit der nicht alles neu
-         durchgeht?"
-
-    Berechtigt: Der Durchgang liest jede ``.py`` des Projekts — bei
-    CamTrack 1021 Klassen.
-
-    UND EINE ZWEITE (24.08.2026)
-    ============================
-        „cache die Ergebnisse des letzten Laufs"
-
-    Vorher lag alles nur im Arbeitsspeicher des Web-Dienstes. Der wird
-    nach jeder Änderung neu gestartet (Daphne lädt nicht nach), und
-    danach stand die Seite wieder leer da. Jetzt liegt das Ergebnis unter
-    ``BASE_DIR/.cache/umbau/`` und ueberlebt den Neustart — siehe
-    ``djangobase/umbau/ablage.py``.
-    """
-
-    bereich = "klassenmodell"
-    #: Aendert sich die Auswertung, gilt das alte Ergebnis nicht mehr.
-    #: Am 02.09.2026 hat genau das gefehlt: Der Filter bekam die
-    #: virtuellen Umgebungen dazu, und die Seite zeigte trotzdem weiter
-    #: die Zahlen mit dem Fremdcode darin.
-    quellen = (klassenmodell_modul,)
-
-    @staticmethod
-    def bauen(wurzel):
-        return Klassenmodell(wurzel).lesen()
-
-
 class Quellenspeicher(Speicher):
     """Die waehlbaren Quellen — einmal gezählt, dann gemerkt.
 
@@ -124,7 +84,7 @@ class Quellenspeicher(Speicher):
     """
 
     bereich = "hauptaeste"
-    quellen = (globalbestand_modul, klassenmodell_modul)
+    quellen = (globalbestand_modul, *EINLESER)
 
     @staticmethod
     def bauen(wurzel):
@@ -141,7 +101,7 @@ class Netzspeicher(Speicher):
     Aufrufe). Das gehört nicht in jeden Reiterwechsel."""
 
     bereich = "aufrufnetz"
-    quellen = (aufrufnetz_modul, klassenmodell_modul)
+    quellen = (aufrufnetz_modul, *EINLESER)
 
     @staticmethod
     def bauen(wurzel):
@@ -152,7 +112,7 @@ class Bestandsspeicher(Speicher):
     """Dasselbe für den Modulebenen-Bestand: einmal lesen, oft ansehen."""
 
     bereich = "globalbestand"
-    quellen = (globalbestand_modul, klassenmodell_modul)
+    quellen = (globalbestand_modul, *EINLESER)
 
     @staticmethod
     def bauen(wurzel):
@@ -165,7 +125,7 @@ class Zahlenspeicher(Speicher):
     Sekunden."""
 
     bereich = "codezahlen"
-    quellen = (codezahlen_modul, klassenmodell_modul)
+    quellen = (codezahlen_modul, *EINLESER)
 
     @staticmethod
     def bauen(wurzel):
@@ -178,14 +138,14 @@ class Qualitaetsspeicher(Speicher):
     nicht in den Seitenaufruf."""
 
     bereich = "codequalitaet"
-    quellen = (codequalitaet_modul, codezahlen_modul, klassenmodell_modul)
+    quellen = (codequalitaet_modul, codezahlen_modul, *EINLESER)
 
     @staticmethod
     def bauen(wurzel):
         return Codequalitaet(wurzel).messen()
 
 
-class KlassenmodellView(ZugriffMixin, View):
+class KlassenmodellView(Klassenbaum, ZugriffMixin, View):
     """Zeigt die Seite; auf Knopfdruck rechnet sie das Bild."""
 
     vorlage = "djangobase/hilfe/klassenmodell.html"
@@ -311,7 +271,7 @@ class KlassenmodellView(ZugriffMixin, View):
                         return self._leerer_reiter(request, reiter, daten)
                     zusatz["kategorien"] = modell.kategorien()
                     zusatz["klassen_gesamt"] = len(modell.klassen)
-                    namen = sorted(modell.klassen)
+                    namen = [k.schluessel for k in modell.alle()]
                     zusatz["rollen"] = modell.nach_rolle()
                 else:
                     namen = [e.name for e in bestand.funktionen]
@@ -332,54 +292,7 @@ class KlassenmodellView(ZugriffMixin, View):
         if neu:
             Quellenspeicher.leeren()
             Netzspeicher.leeren()
-        modell, alter = self._aus_speicher(Modellspeicher, wurzel, neu, rechnen)
-        if modell is None:
-            return self._leerer_reiter(request, "baum", daten)
-        start = (daten.get("start") or "").strip() or None
-        try:
-            tiefe = max(1, min(4, int(daten.get("tiefe") or TIEFE_VORGABE)))
-        except (TypeError, ValueError):
-            tiefe = TIEFE_VORGABE
-        kaesten, linien = modell.nachbarschaft(start, tiefe)
-        gewaehlt = start or modell.dickster_ast()
-        # STECKBRIEFE FUER ALLES, WAS AUF DER SEITE STEHT (24.08.2026)
-        # ============================================================
-        # Hier stand `modell.steckbriefe(k.name for k in kaesten)` — also
-        # nur fuer die Kaesten IM BILD, mit der Begruendung „alle 1004
-        # waeren ein Megabyte JSON". Nachgemessen sind es **430 KB**, und
-        # die Gliederung darunter listet alle 1021 Klassen als Knoepfe.
-        #
-        # Gemeldet: „ich hatte dir aufgegeben, bei jedem Klassen-Eintrag
-        # einen Popup zu machen mit den Infos … warum fehlt das???" Genau
-        # deshalb: Wer einen Knopf anklickte, bekam nichts, weil zu seinem
-        # Namen kein Steckbrief mitgeschickt war.
-        #
-        # Eine geschaetzte Zahl hat hier eine Funktion verhindert. 430 KB
-        # sind fuer eine Entwickler-Seite kein Grund dazu.
-        steckbriefe = modell.steckbriefe(sorted(modell.klassen))
-        return self._seite(
-            request,
-            bild=(Klassenbild(kaesten, linien, gewaehlt, steckbriefe).svg() if kaesten else ""),
-            # Das Woerterbuch selbst, NICHT als Zeichenkette: `json_script`
-            # kodiert noch einmal, und `JSON.parse` liefert dann eine
-            # Zeichenkette statt eines Objekts. Das Popup blieb still leer.
-            steckbriefe_json=steckbriefe,
-            kennzahlen=modell.kennzahlen(),
-            gewaehlt=gewaehlt,
-            tiefe=tiefe,
-            bereich=daten.get("bereich", ""),
-            gezeigt=len(kaesten),
-            aeste=self._aeste(modell),
-            # Alle Klassen, nach Verzeichnis gebuendelt — sonst nennt die
-            # Seite eine Zahl, zu der es keinen Weg gibt.
-            bereiche_klassen=modell.nach_bereich(),
-            # Zwei Ebenen: Rolle im Projekt, darunter das Verzeichnis.
-            rollen=modell.nach_rolle(),
-            klassen_gesamt=len(modell.klassen),
-            alter=int(alter) if alter is not None else None,
-            leer=not kaesten and bool(start),
-            reiter="baum",
-        )
+        return self._baum(request, daten, wurzel, neu, rechnen)
 
     # ── Code Qualität ───────────────────────────────────────────
     def _leerer_reiter(self, request, reiter, daten):
@@ -550,22 +463,6 @@ class KlassenmodellView(ZugriffMixin, View):
         if basis.resolve() not in ziel.parents and ziel != basis.resolve():
             return basis
         return ziel if ziel.is_dir() else basis
-
-    @staticmethod
-    def _aeste(modell, wie_viele=12):
-        """Die dicksten Aeste als Vorschlagsliste — Wer hält wie viele?"""
-        gezaehlt = []
-        for k in modell.klassen.values():
-            # Tests halten oft genau ein Objekt und fuellten die Liste auf
-            # zwoelf auf — dabei gibt es nur sechs echte Aeste. Ein Test
-            # RUFT das Programm, er ist nicht Teil seines Modells.
-            if k.ist_test:
-                continue
-            eigene = {z for _f, z, _v in k.haelt if z in modell.klassen}
-            if len(eigene) > 1:
-                gezaehlt.append((len(eigene), k.name))
-        gezaehlt.sort(reverse=True)
-        return [{"name": n, "zahl": z} for z, n in gezaehlt[:wie_viele]]
 
     def _seite(self, request, **zusatz):
         from django.shortcuts import render

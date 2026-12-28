@@ -66,10 +66,10 @@ class Pfadpraefix(BefundWerkzeug):
     """Pfadpruefungen per ``startswith`` statt ``is_relative_to``."""
 
     slug = "pfadpraefix"
-    titel = "Pfadpruefung per Zeichenvergleich"
+    titel = "Pfadprüfung per Zeichenvergleich"
     zweck = (
         "Findet `str(ziel).startswith(str(wurzel))` — ein Nachbarordner "
-        "mit gleichem Namensanfang besteht diese Pruefung."
+        "mit gleichem Namensanfang besteht diese Prüfung."
     )
     befund = (
         "Viermal in 3DTools gefunden und viermal einzeln repariert: "

@@ -188,6 +188,8 @@ def djangobase(request):
             "sidebar_extra_class": c.get("sidebar_extra_class", ""),
             "einstellungen_menu": c["einstellungen_menu"],
             "hilfe_menu": c["hilfe_menu"],
+            # Verneint: Fehlt der Schlüssel (Server von vor dem 28.12.2026), zeigt `_nav.html` alles.
+            "hilfe_djangobase_aus": not c["hilfe_djangobase_seiten"],
             # Profil-Umschalter (Combobox + Anlegen/Loeschen) auf der
             # Einstellungsseite zeigen? Projekte mit nur EINEM Profil koennen das
             # per DJANGOBASE["profile_switcher"]=False ausblenden. Default True ->

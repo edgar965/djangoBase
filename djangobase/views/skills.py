@@ -438,7 +438,7 @@ class SkillsView(ZugriffMixin, View):
                     "label": "Rang",
                     "key": "rang",
                     "sortAus": True,
-                    "titel": "Eindeutige Nummer. Aendern verschiebt den Eintrag.",
+                    "titel": "Eindeutige Nummer. Ändern verschiebt den Eintrag.",
                 },
                 {"label": "Fix-Werkzeug", "key": "name"},
                 {
@@ -535,7 +535,7 @@ class SkillsView(ZugriffMixin, View):
             "key": "db-lehren",
             "spalten": [
                 {
-                    "label": ('<input type="checkbox" id="sk-lehre-alle" title="Alle aus- oder abwaehlen">'),
+                    "label": ('<input type="checkbox" id="sk-lehre-alle" title="Alle aus- oder abwählen">'),
                     "key": "wahl",
                     "sortAus": True,
                 },
@@ -543,7 +543,7 @@ class SkillsView(ZugriffMixin, View):
                     "label": "Rang",
                     "key": "rang",
                     "sortAus": True,
-                    "titel": "Eindeutige Nummer. Aendern verschiebt den Eintrag.",
+                    "titel": "Eindeutige Nummer. Ändern verschiebt den Eintrag.",
                 },
                 {"label": "Bereich", "key": "bereich"},
                 {"label": "Lehre", "key": "name"},

@@ -60,8 +60,8 @@ class Umbaugegenprobe(Werkzeug):
     slug = "umbau-gegenprobe"
     titel = "Umbau-Gegenprobe"
     zweck = (
-        "Zeigt fuer jede geaenderte Datei, welche Funktionsruempfe sich "
-        "wirklich geaendert haben - ohne Docstrings und Formatierung."
+        "Zeigt für jede geänderte Datei, welche Funktionsrümpfe sich "
+        "wirklich geändert haben - ohne Docstrings und Formatierung."
     )
     befund = (
         "Beim Umbau freier Funktionen zu Klassen wurden zwei Ruempfe "

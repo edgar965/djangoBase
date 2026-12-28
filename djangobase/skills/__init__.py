@@ -3,14 +3,14 @@
 
 WIE ES HIERHIN KAM (17.08.2026)
 ===============================
-Es gab drei Werkzeugkaesten nebeneinander, an verschiedenen Tagen in
+Es gab drei Werkzeugkästen nebeneinander, an verschiedenen Tagen in
 verschiedenen Sitzungen entstanden:
 
     skills   (3DTools-Durchgang)    12 Werkzeuge, Basis ``Werkzeug``
     skills2  (shortlongx-Durchgang) 28 Werkzeuge, Basis ``Werkzeug``
-    skills1  (Zusammenfuehrung)     beides ueber einen Adapter
+    skills1  (Zusammenführung)     beides über einen Adapter
 
-Drei Seiten mit ueberlappenden Werkzeugen sind kein Werkzeugkasten, sondern drei
+Drei Seiten mit überlappenden Werkzeugen sind kein Werkzeugkasten, sondern drei
 halbe. Deshalb ist dieses Paket jetzt der Master: Alle Module aus ``skills2`` und
 ``skills3`` (dem frueheren ``skills``) liegen HIER. ``skills2`` und ``skills3``
 sind nur noch duenne Weiterleitungen auf dieses Paket, damit vorhandene Links,
@@ -19,7 +19,7 @@ darauf zeigt.
 
 EINE BASIS, ZWEI BAUFORMEN (18.08.2026)
 =======================================
-``Werkzeug`` (``werkzeug.py``) ist die Basis fuer ALLE: Projektwurzel ueber das
+``Werkzeug`` (``werkzeug.py``) ist die Basis für ALLE: Projektwurzel über das
 Git-Repo statt nur ``BASE_DIR``, EINE Ausschlussliste, Quelldatei-Cache mit
 Syntaxbaum, Bezug auf ein Kriterium, Anlassfall.
 
@@ -33,10 +33,10 @@ Darauf gibt es zwei Bauformen, je nachdem, was ein Werkzeug zu sagen hat:
 
 Bis zum 18.08.2026 waren das ZWEI Basisklassen in zwei Welten, verbunden durch
 einen Adapter (``AltWerkzeug``), mit zwei Dateisuchen und zwei
-Ausschlusslisten - die prompt auseinanderliefen. Beides ist zusammengefuehrt;
+Ausschlusslisten - die prompt auseinanderliefen. Beides ist zusammengeführt;
 ``werkzeug_alt.py`` und ``adapter.py`` sind entfallen.
 
-Aufruf ueber Hilfe -> Skills (``djangobase/views/skills.py``) oder direkt:
+Aufruf über Hilfe -> Skills (``djangobase/views/skills.py``) oder direkt:
 
     from djangobase.skills import werkzeug_finden
     erg = werkzeug_finden("modulzustand").laufen()

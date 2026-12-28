@@ -73,7 +73,7 @@ LEHREN = [
         'Ursprungsfunktion und wird anderswo per ["schlüssel"] gelesen, wird '
         "daraus eine Klasse.",
         "Als Dictionary fällt ein Tippfehler im Schlüsselnamen erst zur "
-        "Laufzeit auf, und der Uebergabe sieht niemand an, welche Felder "
+        "Laufzeit auf, und der Übergabe sieht niemand an, welche Felder "
         "erwartet werden. Ausnahme: Der Datensatz geht unverändert als JSON "
         "nach draußen oder liegt so in der Datenbank — dann bleibt er ein "
         "Dictionary, sonst baut man zweimal dasselbe.",
@@ -169,7 +169,7 @@ LEHREN = [
     Lehre(
         "seitenweise-listen",
         "Lange Listen seitenweise ausgeben",
-        "Uebersichtsseiten mit Suche, Filter und Seitenaufteilung bauen, "
+        "Übersichtsseiten mit Suche, Filter und Seitenaufteilung bauen, "
         "sobald die Liste mit den Daten mitwächst.",
         "Eine Liste mit tausenden Einträgen ist ohne Suche ohnehin nicht "
         "benutzbar — die Seitenaufteilung löst damit zwei Probleme auf "
